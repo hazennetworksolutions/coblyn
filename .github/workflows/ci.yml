@@ -1,0 +1,56 @@
+name: CI
+
+# Runs on every push to main and on pull requests, and before every deploy (deploy.yml calls it).
+# - JS: syntax, economy simulation, golden vectors in sync with economy.js, site build, badge art check.
+# - Gno: the economy package and the realms, against gno v1.8.0 (the version Onyx runs).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  js:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Syntax
+        run: for f in web/miner/*.js; do node --check "$f"; done
+      - name: Economy simulation
+        run: node tools/miner-sim.mjs | tail -3
+      - name: Golden vectors match economy.js (JS and Gno must stay identical)
+        run: |
+          node tools/miner-vectors.mjs > /dev/null
+          git diff --exit-code -- realms/ || { echo '::error::economy.js changed but the Gno vectors were not regenerated (node tools/miner-vectors.mjs) — or the Gno port must follow'; exit 1; }
+      - name: Player verifier, offline self-test (decode, replay, tamper check)
+        run: node tools/verify-player.mjs --self-test | tail -1
+      - name: Site build
+        run: bash tools/build-site.sh ci
+      - name: Game copy of the badge generator matches art/badges
+        run: cmp art/badges/badges.mjs web/miner/badges.js || { echo '::error::run node art/badges/build.mjs to refresh web/miner/badges.js'; exit 1; }
+      - name: Badge art (safe SVG, sizes, determinism)
+        run: node art/badges/check.mjs | tail -1
+
+  gno:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: gnolang/gno
+          ref: v1.8.0
+          path: gno-src
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: gno-src/go.mod
+          cache-dependency-path: gno-src/go.sum
+      - name: Gno lint + test (miner package, miner realm)
+        run: bash tools/ci-gno-test.sh gno-src

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coblyn sound lab</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; background: #15171c; color: #e6e6e6; }
+  h2 { font-size: 15px; margin: 20px 0 6px; }
+  table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td, th { padding: 3px 8px; border-bottom: 1px solid #2c3038; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  button { background: #2c3038; color: #e6e6e6; border: 1px solid #444; border-radius: 4px; padding: 3px 8px; cursor: pointer; }
+  .old { color: #9aa3b5; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body>
+<h1>Coblyn sound lab</h1>
+<p>Renders the sound engine offline and measures it; ▶ plays the rendered result. "old" is <code>/dev/old/sound.js</code> when that local copy exists.</p>
+<div class="bar">
+  <button id="runAll">Measure everything</button>
+  <label>Room <select id="room"></select></label>
+  <label>Cards <input id="cards" type="number" value="8" min="0" max="200" style="width:60px"></label>
+  <button id="humNew">▶ hum (new)</button><button id="humOld">▶ hum (old)</button>
+  <button id="musNew">▶ 90 s music (new)</button><button id="musOld">▶ music (old)</button>
+  <button id="stop">■ stop</button>
+  <span id="status"></span>
+</div>
+<div id="out"></div>
+<script type="module">
+import * as L from './sound-lab.js';
+const $ = (id) => document.getElementById(id);
+const eng = await L.engines();
+const out = $('out');
+let ac = null;
+let playing = null;
+function play(buf) {
+  ac ??= new AudioContext();
+  ac.resume();
+  playing?.stop();
+  playing = ac.createBufferSource();
+  playing.buffer = buf;
+  playing.connect(ac.destination);
+  playing.start();
+}
+$('stop').onclick = () => playing?.stop();
+for (const r of eng.new.rooms()) $('room').append(new Option(r, r));
+const hum = async (e) => play((await L.render(eng[e], { room: $('room').value, cards: Number($('cards').value), seconds: 12 })).buf);
+$('humNew').onclick = () => hum('new');
+$('humOld').onclick = () => eng.old && hum('old');
+$('musNew').onclick = async () => play((await L.render(eng.new, { music: true, seconds: 90 })).buf);
+$('musOld').onclick = async () => eng.old && play((await L.render(eng.old, { music: true, seconds: 90 })).buf);
+
+function table(title, cols, rows) {
+  const h = document.createElement('h2');
+  h.textContent = title;
+  const t = document.createElement('table');
+  t.innerHTML = `<tr><th></th>${cols.map((c) => `<th>${c}</th>`).join('')}<th></th></tr>`;
+  for (const [name, r, cls] of rows) {
+    const tr = document.createElement('tr');
+    if (cls) tr.className = cls;
+    tr.innerHTML = `<td>${name}</td>${cols.map((c) => `<td>${r[c] ?? ''}</td>`).join('')}`;
+    const td = document.createElement('td');
+    if (r.buf) { const b = document.createElement('button'); b.textContent = '▶'; b.onclick = () => play(r.buf); td.append(b); }
+    tr.append(td);
+    t.append(tr);
+  }
+  out.append(h, t);
+}
+const strip = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'buf'));
+
+async function runAll() {
+  out.textContent = '';
+  const res = { new: {}, old: {} };
+  const names = eng.new.fx();
+  const kinds = eng.old ? ['old', 'new'] : ['new'];
+  $('status').textContent = 'effects…';
+  for (const k of kinds) res[k].fx = await L.effects(eng[k], k === 'new' ? names : eng.old.fx());
+  const fxCols = ['len', 'peakDb', 'maxA', 'centroid', 'hi4k', 'sources', 'maxAlive', 'nodes'];
+  const fxRows = [];
+  for (const n of names) for (const k of kinds) if (res[k].fx[n]) fxRows.push([`${n} (${k})`, res[k].fx[n], k === 'old' ? 'old' : '']);
+  table('Effects', fxCols, fxRows);
+  $('status').textContent = 'rooms…';
+  for (const k of kinds) res[k].rooms = await L.rooms(eng[k], eng.new.rooms());
+  const roomRows = [];
+  for (const key of Object.keys(res.new.rooms)) for (const k of kinds) roomRows.push([`${key} (${k})`, res[k].rooms[key], k === 'old' ? 'old' : '']);
+  table('Fan hum (5–12 s)', ['meanA', 'maxA', 'centroid', 'hi1k', 'corr'], roomRows);
+  $('status').textContent = 'music…';
+  for (const k of kinds) res[k].music = await L.music(eng[k]);
+  table('Music (90 s)', ['meanA', 'maxA', 'centroid', 'hi1k', 'hi4k', 'maxAlive', 'sources', 'renderMs'], kinds.map((k) => [k, res[k].music, k === 'old' ? 'old' : '']));
+  $('status').textContent = 'bench…';
+  for (let i = 0; i < 2; i++) for (const k of kinds) res[k].bench = await L.bench(eng[k], { names });
+  table('Bench: 60 s data center, 80 cards, music, an effect every 0.5 s', ['renderMs', 'corePct', 'schedMs', 'maxAlive', 'persistent', 'oneShot', 'nodes'], kinds.map((k) => [k, res[k].bench, k === 'old' ? 'old' : '']));
+  $('status').textContent = 'done';
+  const flat = {};
+  for (const k of kinds) {
+    flat[k] = {
+      fx: Object.fromEntries(Object.entries(res[k].fx).map(([n, r]) => [n, strip(r)])),
+      rooms: Object.fromEntries(Object.entries(res[k].rooms).map(([n, r]) => [n, strip(r)])),
+      music: strip(res[k].music),
+      bench: res[k].bench,
+    };
+  }
+  window.__labResults = flat;
+  return flat;
+}
+$('runAll').onclick = runAll;
+window.__lab = { L, eng, runAll, play };
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coblyn · GPU mining on Gno.land</title>
+<meta name="description" content="Your gnome crew builds a GPU-mining farm, from a bedroom to an Arctic hall. A 3D browser game with on-chain seasons on Gno.land, by Hazen Network Solutions.">
+<meta name="theme-color" content="#16191d">
+<link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Coblyn">
+<meta property="og:title" content="Coblyn · GPU mining on Gno.land">
+<meta property="og:description" content="Your gnome crew builds a GPU-mining farm, from a bedroom to an Arctic hall. On-chain seasons on Gno.land.">
+<link rel="canonical" href="https://testnet.coblyn.xyz/">
+<meta property="og:url" content="https://testnet.coblyn.xyz/">
+<meta property="og:image" content="https://testnet.coblyn.xyz/assets/og.jpg?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://testnet.coblyn.xyz/assets/og.jpg?v=4">
+<meta property="og:image:alt" content="Coblyn logo next to a gnome striking a glowing vein beside orange GPU rigs">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://testnet.coblyn.xyz/#website","name":"Coblyn","url":"https://testnet.coblyn.xyz/","inLanguage":"en","publisher":{"@id":"https://testnet.coblyn.xyz/#publisher"}},
+{"@type":"Organization","@id":"https://testnet.coblyn.xyz/#publisher","name":"Hazen Network Solutions","url":"https://hazennetworksolutions.com"},
+{"@type":"VideoGame","name":"Coblyn","url":"https://testnet.coblyn.xyz/","description":"A 3D GPU-mining farm game in the browser: your gnome crew grows the farm from a bedroom to an Arctic hall in 28-day seasons. Every season score is replayed and verified by a realm on the Gno.land Onyx testnet.","image":"https://testnet.coblyn.xyz/assets/og.jpg","genre":["Simulation","Strategy"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","playMode":"SinglePlayer","isAccessibleForFree":true,"inLanguage":"en","publisher":{"@id":"https://testnet.coblyn.xyz/#publisher"},"author":{"@id":"https://testnet.coblyn.xyz/#publisher"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- the scene's module graph is four imports deep: fetch the deep and large files at once -->
+<link rel="modulepreload" href="scene.js?v=10">
+<link rel="modulepreload" href="vendor/three/three.module.js">
+<link rel="modulepreload" href="models.js?v=4">
+<link rel="modulepreload" href="gnome.js?v=4">
+<link rel="modulepreload" href="props.js?v=5">
+<link rel="modulepreload" href="vendor/three/addons/lights/RectAreaLightTexturesLib.js">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="miner.css">
+</head>
+<body>
+<main id="app">
+  <header class="hud">
+    <div class="brand">
+      <span class="kicker" id="roomName">GPU MINING · BEDROOM</span>
+      <h1><img class="brand-mark" src="assets/coblyn-symbol.svg?v=3" alt="" width="30" height="30">Coblyn</h1>
+    </div>
+    <button id="howTo" class="ghost small how-to" type="button" title="How Coblyn works, step by step"><span class="how-q" aria-hidden="true">?</span><span class="how-txt">How to play</span></button>
+    <div class="claim">
+      <div class="claim-top"><span class="label" id="watchText">Monitoring</span><span class="mono" id="poolText">0 BLK</span></div>
+      <div class="bar"><div id="watchFill"></div></div>
+      <button id="claim" class="primary">Collect</button>
+    </div>
+    <div class="hud-net" id="hudNet"></div>
+    <div class="hud-stats">
+      <div class="stat"><span class="label">Wallet</span><span class="num" id="wallet">0</span><span class="unit">BLK</span></div>
+      <div class="stat"><span class="label">Net income</span><span class="num sm" id="net">0</span><span class="unit">BLK/h</span></div>
+      <div class="stat"><span class="label">Hashrate</span><span class="num sm" id="hash">0</span><span class="unit">MH/s</span></div>
+    </div>
+    <button id="walletPill" class="wallet-pill guest" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="dot"></span>Guest</button>
+  </header>
+  <section id="profile" class="profile" role="dialog" aria-label="Profile" hidden></section>
+
+  <section class="stage">
+    <canvas id="scene"></canvas>
+    <div class="stage-tl"><div id="eventBar" class="event-bar" hidden></div></div>
+    <div id="seasonClock" class="season-clock" aria-live="polite"></div>
+    <div id="toast" class="toast" hidden></div>
+    <div id="cardPanel" class="card-panel" hidden></div>
+    <div id="goal" class="goal-card" hidden></div>
+    <div class="view-btns"><button class="ghost small" id="viewReset" title="Show the whole room (or double-click empty space)" aria-label="Reset view">⟲ View</button></div>
+    <p class="hint" id="hint">Drag to orbit · right-drag or two fingers to pan · scroll to zoom · double-click a rig to focus</p>
+  </section>
+
+  <aside class="side">
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="market" aria-selected="true">Market</button>
+      <button role="tab" data-tab="farm" aria-selected="false">Facility</button>
+      <button role="tab" data-tab="cards" aria-selected="false">Cards</button>
+    </nav>
+    <div class="tab-body" id="tab-market"></div>
+    <div class="tab-body" id="tab-farm" hidden></div>
+    <div class="tab-body" id="tab-cards" hidden></div>
+    <div class="audio">
+      <div class="audio-row"><button class="ghost small" id="sndBtn" aria-pressed="true" aria-label="Sound">🔊</button><label for="sndVol">Sound</label><input type="range" id="sndVol" min="0" max="100" step="5" value="100"><output id="sndVal" for="sndVol">100%</output></div>
+      <div class="audio-row"><button class="ghost small" id="musBtn" aria-pressed="true" aria-label="Music">♪</button><label for="musVol">Music</label><input type="range" id="musVol" min="0" max="100" step="5" value="100"><output id="musVal" for="musVol">100%</output></div>
+      <div class="audio-row"><span class="gfx-ic" aria-hidden="true">◧</span><label for="gfxSel">Graphics</label><select id="gfxSel"><option value="auto">Auto</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select><output id="gfxVal" for="gfxSel"></output></div>
+    </div>
+    <div class="credits">
+      <a class="credit" href="https://hazennetworksolutions.com" target="_blank" rel="noopener"><img src="assets/hazen-logo-256.png" alt="" width="22" height="22">A Hazen Network Solutions game</a>
+      <a class="credit built-on" href="https://gno.land" target="_blank" rel="noopener">Built on <b>gno.land</b></a>
+      <a class="credit contact" href="mailto:hello@coblyn.xyz">Contact: hello@coblyn.xyz</a>
+    </div>
+    <details class="debug" id="debug" hidden>
+      <summary>Test settings</summary>
+      <div class="row"><span class="label">Time speed</span>
+        <button class="speed" data-s="1">1×</button><button class="speed" data-s="60">60×</button><button class="speed" data-s="600">600×</button><button class="speed" data-s="3600">3600×</button>
+      </div>
+      <button id="reset" class="ghost">Start over</button>
+    </details>
+  </aside>
+</main>
+
+<dialog id="dlg">
+  <h2 id="dlgTitle"></h2>
+  <div id="dlgBody"></div>
+  <form method="dialog"><button class="primary" id="dlgOk">OK</button></form>
+</dialog>
+
+<script type="module" src="app.js?v=20"></script>
+</body>
+</html>

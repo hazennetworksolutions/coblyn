@@ -1,0 +1,109 @@
+# /etc/nginx/sites-available/coblyn  (source: deploy/site/nginx/coblyn.vhost)
+# Coblyn - static browser game. testnet.coblyn.xyz serves the game (HTML, ES modules, vendored three.js; no API,
+# no backend). coblyn.xyz, www.coblyn.xyz and the old address coblyn.hazennetworksolutions.com redirect to it
+# (301, path and query kept) until mainnet, when the apex serves mainnet.
+# /var/www/coblyn/current -> /var/www/coblyn/releases/<tag>/ (switched atomically by coblyn-release)
+# Headers + CSP: snippets/coblyn-headers.conf. Never add default_server here.
+# Certificates: testnet.coblyn.xyz (SAN coblyn.xyz, www.coblyn.xyz) and the existing coblyn.hazennetworksolutions.com.
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name testnet.coblyn.xyz;
+
+    root /var/www/coblyn/current;
+    index index.html;
+
+    include /etc/nginx/snippets/coblyn-headers.conf;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/css text/plain application/javascript application/json image/svg+xml;
+
+    error_page 404 /404.html;
+
+    # HTML, game modules and CSS: names are fixed, content changes with each release -> always revalidate
+    location / {
+        include /etc/nginx/snippets/coblyn-headers.conf;
+        add_header Cache-Control "public, max-age=0, must-revalidate" always;
+        try_files $uri $uri/ =404;
+    }
+
+    location = /404.html {
+        internal;
+        include /etc/nginx/snippets/coblyn-headers.conf;
+        add_header Cache-Control "no-store" always;
+    }
+
+    # vendored three.js: changes only when the copy is refreshed -> 1 day
+    location ^~ /vendor/ {
+        include /etc/nginx/snippets/coblyn-headers.conf;
+        add_header Cache-Control "public, max-age=86400" always;
+        access_log off;
+        try_files $uri =404;
+    }
+
+    # images and icons: 7 days
+    location ~* \.(png|jpe?g|webp|svg|ico)$ {
+        include /etc/nginx/snippets/coblyn-headers.conf;
+        add_header Cache-Control "public, max-age=604800" always;
+        access_log off;
+        try_files $uri =404;
+    }
+
+    # security contact (RFC 9116). The release payload may not hold hidden folders, so the file ships as
+    # /security.txt and is served here under its standard name (an exact match wins over the dotfile rule).
+    location = /.well-known/security.txt {
+        include /etc/nginx/snippets/coblyn-headers.conf;
+        add_header Cache-Control "public, max-age=86400" always;
+        default_type text/plain;
+        charset utf-8;
+        alias /var/www/coblyn/current/security.txt;
+    }
+
+    # dotfiles (VERSION stays public: the deploy checks it through Cloudflare)
+    location ~ /\. { return 404; }
+
+    ssl_certificate /etc/letsencrypt/live/testnet.coblyn.xyz/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/testnet.coblyn.xyz/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+}
+
+# apex and www -> the testnet game (until mainnet)
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name coblyn.xyz www.coblyn.xyz;
+    include /etc/nginx/snippets/coblyn-headers.conf;
+    return 301 https://testnet.coblyn.xyz$request_uri;
+
+    ssl_certificate /etc/letsencrypt/live/testnet.coblyn.xyz/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/testnet.coblyn.xyz/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+}
+
+# the old address -> the testnet game (path and query kept)
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name coblyn.hazennetworksolutions.com;
+    include /etc/nginx/snippets/coblyn-headers.conf;
+    return 301 https://testnet.coblyn.xyz$request_uri;
+
+    ssl_certificate /etc/letsencrypt/live/coblyn.hazennetworksolutions.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/coblyn.hazennetworksolutions.com/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+}
+
+# plain http: ACME challenges, otherwise https
+server {
+    listen 80;
+    listen [::]:80;
+    server_name testnet.coblyn.xyz coblyn.xyz www.coblyn.xyz coblyn.hazennetworksolutions.com;
+    location ^~ /.well-known/acme-challenge/ { root /var/www/letsencrypt; }
+    location / { return 301 https://$host$request_uri; }
+}

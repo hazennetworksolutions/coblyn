@@ -1,0 +1,420 @@
+{
+  "_source": "generated from badges.mjs by build.mjs; edit there",
+  "base": {
+    "ink": "#0b0d10",
+    "plate": "#16191d",
+    "plateEdge": "#2a3036",
+    "text": "#ede7db",
+    "text2": "#c9c3b6",
+    "muted": "#9c978c",
+    "accent": "#f2a23a",
+    "enamelHi": "#2b3846",
+    "enamelLo": "#121921",
+    "skin": "#e8b796",
+    "beard": "#ede7db",
+    "nose": "#d98a7a",
+    "eye": "#16191d",
+    "fur": "#f6f6f2",
+    "frost": "#e3f2ff",
+    "frostInk": "#3f7fc4",
+    "alpha": "#ffd88a",
+    "alphaInk": "#5a3200",
+    "setting": [
+      "#3a4656",
+      "#9fb1c6",
+      "#e3ecf6",
+      "#ffffff"
+    ]
+  },
+  "scoreLabel": "SCORE",
+  "tiers": {
+    "Copper": {
+      "fam": "metal",
+      "rank": 1,
+      "edge": "plain",
+      "tones": [
+        "#5a2c12",
+        "#b5653a",
+        "#e8a074",
+        "#ffdcc4"
+      ],
+      "ui": "#e8a074",
+      "hat": "#b5653a",
+      "band": "#5a2e14"
+    },
+    "Bronze": {
+      "fam": "metal",
+      "rank": 2,
+      "edge": "milled",
+      "tones": [
+        "#46301a",
+        "#8f6a35",
+        "#c9a061",
+        "#f3dca6"
+      ],
+      "ui": "#c9a061",
+      "hat": "#b87333",
+      "band": "#5a3a1a"
+    },
+    "Silver": {
+      "fam": "metal",
+      "rank": 3,
+      "edge": "double",
+      "tones": [
+        "#4c545e",
+        "#9aa3ad",
+        "#d8dde3",
+        "#ffffff"
+      ],
+      "ui": "#d8dde3",
+      "hat": "#c9ced6",
+      "band": "#6b7580"
+    },
+    "Gold": {
+      "fam": "metal",
+      "rank": 4,
+      "edge": "lobed",
+      "tones": [
+        "#6e4f0e",
+        "#cf9d27",
+        "#f3d36b",
+        "#fff6cf"
+      ],
+      "ui": "#f3d36b",
+      "hat": "#e0b23c",
+      "band": "#7a5a12",
+      "star": "#fff1b0"
+    },
+    "Platinum": {
+      "fam": "metal",
+      "rank": 5,
+      "edge": "rays",
+      "tones": [
+        "#34404f",
+        "#9db0c6",
+        "#e1ebf6",
+        "#ffffff"
+      ],
+      "ui": "#e1ebf6",
+      "hat": "#e9eef5",
+      "band": "#86a9d6",
+      "star": "#bfe0ff"
+    },
+    "Onyx": {
+      "fam": "stone",
+      "rank": 1,
+      "cut": "octagon",
+      "tones": [
+        "#040506",
+        "#1b1e23",
+        "#4a505a",
+        "#dfe5ec"
+      ],
+      "ui": "#b9c2ce",
+      "hat": "#17181c",
+      "band": "#d9b25a",
+      "star": "#f4f4f4",
+      "hatEdge": "#d9b25a"
+    },
+    "Topaz": {
+      "fam": "stone",
+      "rank": 2,
+      "cut": "hexagon",
+      "tones": [
+        "#7a3c06",
+        "#de861c",
+        "#ffc25a",
+        "#fff0c4"
+      ],
+      "ui": "#ffc25a",
+      "hat": "#e39b2e",
+      "band": "#7a4a12",
+      "star": "#ffe08a"
+    },
+    "Pearl": {
+      "fam": "stone",
+      "rank": 3,
+      "cut": "pearls",
+      "tones": [
+        "#a99d90",
+        "#efe7dc",
+        "#fffaf3",
+        "#ffffff"
+      ],
+      "ui": "#f2d9e6",
+      "hat": "#f2ece2",
+      "band": "#d8c7e8",
+      "star": "#fff6ea",
+      "sheen": [
+        "#f3d2e2",
+        "#efe7dc",
+        "#d2e2f5",
+        "#d6f0df"
+      ]
+    },
+    "Sapphire": {
+      "fam": "stone",
+      "rank": 4,
+      "cut": "pear",
+      "tones": [
+        "#0a1f5c",
+        "#1f4fc4",
+        "#5d92f2",
+        "#d3e6ff"
+      ],
+      "ui": "#8fb2ff",
+      "hat": "#1f4fc4",
+      "band": "#c9ced6",
+      "star": "#9fd0ff",
+      "hatEdge": "#9fd0ff",
+      "sparkle": 0.12
+    },
+    "Diamond": {
+      "fam": "stone",
+      "rank": 5,
+      "cut": "brilliant",
+      "tones": [
+        "#5b87a0",
+        "#b9e2f5",
+        "#eaf8ff",
+        "#ffffff"
+      ],
+      "ui": "#bfeaff",
+      "hat": "#d4f1ff",
+      "band": "#ffffff",
+      "star": "#ffffff",
+      "fire": [
+        "#ff8fa8",
+        "#6fc8ff",
+        "#ffd76a",
+        "#b49cff"
+      ],
+      "sparkle": 0.5
+    }
+  },
+  "colourCards": {
+    "Copper": {
+      "stops": [
+        "#f8d2b4",
+        "#e39a6c",
+        "#b5653a",
+        "#6e3216",
+        "#3e1909",
+        "#2a1006"
+      ],
+      "kicker": "#3a1707",
+      "name": "#fff1e6",
+      "season": "#f2ad82",
+      "score": "#e6c2aa",
+      "holder": "#e6c2aa",
+      "ring": "#230c03",
+      "plaque": [
+        "#6a3016",
+        "#311308"
+      ]
+    },
+    "Bronze": {
+      "stops": [
+        "#eed79f",
+        "#c9a061",
+        "#9a7238",
+        "#5a3f1e",
+        "#33230f",
+        "#22170a"
+      ],
+      "kicker": "#2c1e0b",
+      "name": "#fbf0d8",
+      "season": "#e3c17f",
+      "score": "#d9c39b",
+      "holder": "#d9c39b",
+      "ring": "#1b1206",
+      "plaque": [
+        "#5e4220",
+        "#2b1d0c"
+      ]
+    },
+    "Silver": {
+      "stops": [
+        "#fafaf9",
+        "#dcdee0",
+        "#a9adb2",
+        "#61666d",
+        "#393c41",
+        "#26282c"
+      ],
+      "kicker": "#24262a",
+      "name": "#ffffff",
+      "season": "#e2e5e9",
+      "score": "#c4c8cd",
+      "holder": "#c4c8cd",
+      "ring": "#18191c",
+      "plaque": [
+        "#4f545b",
+        "#292c30"
+      ]
+    },
+    "Gold": {
+      "stops": [
+        "#f6dc8a",
+        "#e2b548",
+        "#b8871f",
+        "#6e4f0e",
+        "#3f2c06",
+        "#2c1f04"
+      ],
+      "kicker": "#3a2905",
+      "name": "#fff6dc",
+      "season": "#f6d77a",
+      "score": "#e6d3a6",
+      "holder": "#e6d3a6",
+      "ring": "#2a1d03",
+      "plaque": [
+        "#5a400b",
+        "#2e2004"
+      ]
+    },
+    "Platinum": {
+      "stops": [
+        "#f6f9fd",
+        "#d3deea",
+        "#9eb0c5",
+        "#56677d",
+        "#323e4e",
+        "#232c38"
+      ],
+      "kicker": "#232c38",
+      "name": "#f6f9fd",
+      "season": "#cfe0f4",
+      "score": "#b7c6d8",
+      "holder": "#b7c6d8",
+      "ring": "#1a212b",
+      "plaque": [
+        "#455469",
+        "#252f3c"
+      ]
+    },
+    "Onyx": {
+      "stops": [
+        "#5d636c",
+        "#30343b",
+        "#1a1c21",
+        "#0f1013",
+        "#0a0b0d",
+        "#060708"
+      ],
+      "kicker": "#e6c46e",
+      "name": "#f7f4ec",
+      "season": "#d9b25a",
+      "score": "#c3cad4",
+      "holder": "#c3cad4",
+      "ring": "#000000",
+      "plaque": [
+        "#2a2d33",
+        "#0d0e11"
+      ],
+      "frame": [
+        "#6e4f0e",
+        "#b98a22",
+        "#e6c46e",
+        "#fff1c2"
+      ],
+      "glow": 0.4
+    },
+    "Topaz": {
+      "stops": [
+        "#ffe4a6",
+        "#f9b64c",
+        "#de861c",
+        "#8c4407",
+        "#4d2303",
+        "#341702"
+      ],
+      "kicker": "#3a1a02",
+      "name": "#fff4dc",
+      "season": "#ffc25a",
+      "score": "#f0d2a6",
+      "holder": "#f0d2a6",
+      "ring": "#261100",
+      "plaque": [
+        "#7a3c06",
+        "#371902"
+      ]
+    },
+    "Pearl": {
+      "stops": [
+        "#fff8f1",
+        "#f3d2e2",
+        "#cfe1f5",
+        "#8b8aab",
+        "#47455f",
+        "#2f2d42"
+      ],
+      "kicker": "#36324c",
+      "name": "#fffaf3",
+      "season": "#f5d3e4",
+      "score": "#d6d3e6",
+      "holder": "#d6d3e6",
+      "ring": "#211f30",
+      "plaque": [
+        "#514e6f",
+        "#2e2c41"
+      ],
+      "frame": [
+        "#8f8577",
+        "#f3d2e2",
+        "#d6f0df",
+        "#ffffff"
+      ]
+    },
+    "Sapphire": {
+      "stops": [
+        "#c3dbff",
+        "#6f9ff5",
+        "#2557cc",
+        "#12348f",
+        "#0a1f5c",
+        "#06133a"
+      ],
+      "kicker": "#06133a",
+      "name": "#f2f7ff",
+      "season": "#a6d4ff",
+      "score": "#c3d6f5",
+      "holder": "#c3d6f5",
+      "ring": "#030b24",
+      "plaque": [
+        "#1a42a8",
+        "#0a1f5c"
+      ]
+    },
+    "Diamond": {
+      "stops": [
+        "#ffffff",
+        "#e4f6fd",
+        "#b9e2f5",
+        "#5b87a0",
+        "#2b4757",
+        "#1b2e3c"
+      ],
+      "kicker": "#1b2e3c",
+      "name": "#ffffff",
+      "season": "#bfeaff",
+      "score": "#cde2ee",
+      "holder": "#cde2ee",
+      "ring": "#11202b",
+      "plaque": [
+        "#365a6e",
+        "#1b2e3c"
+      ],
+      "fire": [
+        "#ff8fa8",
+        "#ffd76a",
+        "#6fc8ff",
+        "#b49cff"
+      ]
+    }
+  },
+  "rankLine": {
+    "Sapphire": "TOP 2-5%",
+    "Diamond": "TOP 2%"
+  }
+}

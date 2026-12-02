@@ -1,0 +1,138 @@
+name: Deploy coblyn
+
+# Same pattern as the Sinopia site: only a v* tag deploys; a push to main does not.
+# workflow_dispatch defaults to a DRY RUN (writes nothing on the server).
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (writes nothing on the server)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-coblyn
+  cancel-in-progress: false
+
+env:
+  SITE_HOST: testnet.coblyn.xyz
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Release name and tag/package.json match
+        id: rel
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_NO: ${{ github.run_number }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          V="v$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
+          if [ "$REF_TYPE" = tag ]; then
+            REL="$REF_NAME"
+            [ "$REL" = "$V" ] || { echo "::error::tag $REL != package.json $V"; exit 1; }
+          else
+            REL="manual-${RUN_NO}-${SHA:0:7}"
+          fi
+          echo "release=$REL" >> "$GITHUB_OUTPUT"
+          echo "Release: $REL"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Syntax check and economy simulation
+        run: |
+          set -euo pipefail
+          for f in web/miner/*.js; do node --check "$f"; done
+          node tools/miner-sim.mjs > /tmp/sim.txt
+          grep -E 'Season-end' /tmp/sim.txt
+
+      - name: Build the site (dist/site)
+        run: |
+          set -euo pipefail
+          # three.js is vendored in the repo (web/miner/vendor); the build only copies and checks
+          bash tools/build-site.sh "${{ steps.rel.outputs.release }}"
+          [ -z "$(find dist/site -name '* *' -print -quit)" ] || { echo '::error::file name with a space'; exit 1; }
+          if grep -RIl --include='*.html' '<script>' dist/site; then echo '::error::inline script (breaks the CSP)'; exit 1; fi
+
+      - name: SSH setup
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
+          echo "SSH_OPTS=-i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes" >> "$GITHUB_ENV"
+
+      - name: Server release script matches the repo
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          WANT=$(sha256sum deploy/site/coblyn-release.sh | cut -d' ' -f1)
+          HAVE=$(ssh $SSH_OPTS "$TARGET" coblyn-release-sha256 | cut -d' ' -f1)
+          [ "$WANT" = "$HAVE" ] || { echo "::error::/usr/local/sbin/coblyn-release differs from the repo (repo $WANT, server $HAVE): install it by hand first"; exit 1; }
+          echo "OK release script sha256 $HAVE"
+
+      # ---------------- DRY RUN ----------------
+      - name: DRY RUN - list what would be uploaded
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          rsync -rptzn --itemize-changes --chmod=D755,F644 -e "ssh $SSH_OPTS" dist/site/ "$TARGET:run-dry-${{ github.run_id }}/" > /tmp/dry.txt
+          echo "### Dry run done - nothing changed on the server ($(wc -l < /tmp/dry.txt) entries)" >> "$GITHUB_STEP_SUMMARY"
+
+      # ---------------- REAL DEPLOY ----------------
+      - name: Upload (incoming/run-<id>)
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+        run: rsync -rptz --chmod=D755,F644 -e "ssh $SSH_OPTS" dist/site/ "$TARGET:run-${{ github.run_id }}/"
+
+      - name: Go live (atomic) + checks + rollback on failure
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+          REL: ${{ steps.rel.outputs.release }}
+        run: ssh $SSH_OPTS "$TARGET" "coblyn-release $REL ${{ github.run_id }}"
+
+      - name: Live check (through Cloudflare)
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        env:
+          REL: ${{ steps.rel.outputs.release }}
+        run: |
+          set -uo pipefail
+          FAIL=0
+          for c in "/|2500|<title>Coblyn · GPU mining on Gno.land</title>" "/app.js|20000|E.newState" "/vendor/three/three.module.js|500000|REVISION"; do
+            IFS='|' read -r p minb needle <<< "$c"
+            CODE=$(curl -s --retry 3 --retry-all-errors -o /tmp/chk -w '%{http_code}' --max-time 20 "https://$SITE_HOST$p" || echo 000)
+            SIZE=$(wc -c < /tmp/chk | tr -d ' ')
+            if [ "$CODE" != 200 ] || [ "$SIZE" -lt "$minb" ] || ! grep -qaF -- "$needle" /tmp/chk; then echo "::error::$p -> $CODE, $SIZE bytes"; FAIL=1; else echo "OK $p"; fi
+          done
+          V=$(curl -s --max-time 20 "https://$SITE_HOST/VERSION?ts=$(date +%s)" | tr -d '\n')
+          [ "$V" = "$REL" ] || { echo "::error::live VERSION is '$V', expected $REL"; FAIL=1; }
+          NF=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://$SITE_HOST/surely-no-such-page-coblyn/" || echo 000)
+          [ "$NF" = 404 ] || { echo "::error::missing page returned $NF (must be 404)"; FAIL=1; }
+          curl -sI --max-time 20 "https://$SITE_HOST/" | grep -qi "^content-security-policy: default-src 'self'" || { echo '::error::CSP header missing'; FAIL=1; }
+          [ "$FAIL" = 0 ] || exit 1
+          echo "### Deployed **$REL** to https://$SITE_HOST/" >> "$GITHUB_STEP_SUMMARY"
