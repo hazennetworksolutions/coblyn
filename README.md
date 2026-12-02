@@ -22,7 +22,7 @@
 | Economy package | [`gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2`](https://onyx.testnets.gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2) |
 | Tests | 46 Gno unit tests, 11 gas file tests, 413 golden vectors shared by the JavaScript and Gno economies; all run in CI against gno v1.8.0 |
 | Code | Gno: 2,543 lines (package) + 1,275 lines (realm), tests excluded. Game client: plain ES modules, no build step |
-| Releases | 60+ tagged releases since 14 Nov 2026 (`git tag`) |
+| Releases | 73 site releases since 14 Nov 2026, 48 of them during the hackathon: [`CHANGELOG.md`](CHANGELOG.md) |
 
 ## What Coblyn is
 
@@ -201,7 +201,9 @@ The realm exposes read functions and events that other realms and tools can use:
 
 ## What's new during the hackathon
 
-The game started on 14 Nov 2026; the hackathon opened on 23 Nov. Since then (`git log --since=2026-11-23`):
+The game started on 14 Nov 2026; the hackathon opened on 23 Nov. Every release since then, with its date, is in
+[`CHANGELOG.md`](CHANGELOG.md); the on-chain dates are fixed by Onyx blocks (realm v2 uploaded at block 1399270 on
+25 Nov, the Alpha Season `Start` at block 1549860 on 1 Dec). The main steps:
 
 - **Realm v2 on Onyx:** fixed-threshold badges after the security review, per-Collect card-id cap, decoder caps;
   packages deployed, Join and Collect tested with a real wallet on a rehearsal realm, and the Alpha Season scheduled
@@ -213,6 +215,7 @@ The game started on 14 Nov 2026; the hackathon opened on 23 Nov. Since then (`gi
   tour, the Next goal card, daily tasks with streaks, trophies, a profile panel.
 - **Sound:** synthesized effects, room ambience and music with separate switches.
 - **On-chain play fixes:** moves made before an unlink come back when the same wallet links again.
+- **Verify a player yourself:** `tools/verify-player.mjs` replays a player's transactions and compares them with the realm.
 - **Jury demo** (`?demo`) and a faster first load: minified three.js and module preloads (Lighthouse mobile 51–55 → 63–66).
 
 ![The Warehouse: two-level orange racks and the gnome crew](docs/img/screenshot-warehouse.jpg)
@@ -225,6 +228,7 @@ The game started on 14 Nov 2026; the hackathon opened on 23 Nov. Since then (`gi
   stays off.
 - Play: <https://coblyn.xyz/> · season page:
   [gnoweb](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2).
+- Release history with dates: [`CHANGELOG.md`](CHANGELOG.md).
 - Design notes with measurements: [`docs/design.md`](docs/design.md) (economy, balance, chain design, gas, security
   decisions, performance).
 - Brand and art: [`art/brand/README.md`](art/brand/README.md), badge design: [`art/badges/DESIGN.md`](art/badges/DESIGN.md).
