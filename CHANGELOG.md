@@ -11,9 +11,17 @@ full history. Dated on-chain evidence that does not depend on git:
 | `Start` of the Alpha Season on the main realm | Onyx block 1549860 | 1 Dec 2026 |
 | The version the site is running | <https://testnet.coblyn.xyz/VERSION> | live |
 
-The Gnome Tavern hackathon opened on **23 Nov 2026**.
+Two dates split the list: the Gnome Tavern hackathon opened on **23 Nov 2026**, and this repository became public on
+GitHub on **3 Dec 2026**, when the Alpha Season opened.
 
-## During the hackathon (23 Nov 2026 →)
+## After the repository went public (3 Dec 2026 →)
+
+| Version | Date | What changed |
+|---|---|---|
+
+## During the hackathon, before the repository went public (23 Nov – 3 Dec 2026)
+
+Made while the repository was private; its git history starts at 0.6.60.
 
 | Version | Date | What changed |
 |---|---|---|
