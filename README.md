@@ -217,8 +217,8 @@ The realm exposes read functions and events that other realms and tools can use:
 | 25 Nov 2026 | Realm v2 with the security review fixes uploaded (blocks 1399270–1399276) |
 | 27 Nov 2026 | Rehearsal season started on chain; Join and Collect tested with a real wallet (block 1449937) |
 | 1 Dec 2026 | Alpha Season scheduled on the main realm (block 1549860); own domain coblyn.xyz |
-| 2 Dec 2026 | Jury demo mode, player verifier, gnome theme, this README |
-| 3 Dec 2026 | Alpha Season opens at 15:00 UTC; this repository becomes public |
+| 2 Dec 2026 | Jury demo mode, player verifier, gnome theme; this repository becomes public |
+| 3 Dec 2026 | Alpha Season opens at 15:00 UTC |
 
 Every release with its date: [`CHANGELOG.md`](CHANGELOG.md).
 

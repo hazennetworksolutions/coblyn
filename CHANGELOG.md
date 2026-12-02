@@ -14,14 +14,14 @@ full history. The chain keeps its own dated record, independent of git:
 | live | The version the site is running | <https://testnet.coblyn.xyz/VERSION> |
 
 Two dates split the list: the Gnome Tavern hackathon opened on **23 Nov 2026**, and this repository became public on
-GitHub on **3 Dec 2026**, when the Alpha Season opened.
+GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
-## After the repository went public (3 Dec 2026 →)
+## After the repository went public (2 Dec 2026 →)
 
 | Version | Date | What changed |
 |---|---|---|
 
-## During the hackathon, before the repository went public (23 Nov – 3 Dec 2026)
+## During the hackathon, before the repository went public (23 Nov – 2 Dec 2026)
 
 Made while the repository was private; its git history starts at 0.6.60.
 
