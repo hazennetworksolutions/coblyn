@@ -108,8 +108,8 @@ GitHub Actions runs all of these on every push and before each deployment, toget
 Realm v1 had an internal security review before release. It found no critical or high issue: no fund loss, no
 writing another player's farm, authority checks correct. It found two weaknesses in the rank badges, both fixed in v2:
 
-- **F1 (medium):** clone accounts tying at the top could erase the rank badges of every player below them.
-- **F2 (low):** scripted side accounts could add rank slots.
+- **Medium severity:** clone accounts tying at the top could erase the rank badges of every player below them.
+- **Low severity:** scripted side accounts could add rank slots.
 
 In v2 every badge is a fixed score threshold, so no other account can take a badge away or create one. v2 also caps
 card ids per Collect and the state decoder. `TestClonesTakeNoBadge` (package) and `TestRankTies` (realm) cover these

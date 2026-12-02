@@ -616,11 +616,11 @@ Remaining hits face a wall or have matching colours.
 
 A security review of realm v1 found no Critical or High issue: no fund loss, no writing another player's farm, authority checks correct. It found two weaknesses in the rank badges (Sapphire = top 5%, Diamond = top 2% of a season):
 
-- **F1 (Medium), ties erase rank badges.** The economy is deterministic, so clone accounts playing the same log in the same block tie exactly. A tie group bigger than the rank slots got no rank badge, and neither did anyone below it. In a 100-player season, 6 clones tied above the honest players set every Diamond and Sapphire to Pearl, permanently at the season end.
-- **F2 (Low), side accounts inflate the slots.** Every account that reached Copper added to N, so about 50 scripted side accounts (≈600 transactions) opened one more Diamond slot.
+- **Medium severity: ties erase rank badges.** The economy is deterministic, so clone accounts playing the same log in the same block tie exactly. A tie group bigger than the rank slots got no rank badge, and neither did anyone below it. In a 100-player season, 6 clones tied above the honest players set every Diamond and Sapphire to Pearl, permanently at the season end.
+- **Low severity: side accounts inflate the slots.** Every account that reached Copper added to N, so about 50 scripted side accounts (≈600 transactions) opened one more Diamond slot.
 
 **Decision (Hazen):** Sapphire and Diamond become fixed value thresholds like Copper … Pearl: Sapphire 4,200,000, Diamond 5,200,000 (the values `economy.js` already used for guest play).
-- A result earns the highest threshold it reaches, however many other players do. No other account can take a badge away (F1) or create one (F2).
+- A result earns the highest threshold it reaches, however many other players do. No other account can take a badge away (the tie weakness) or create one (the side-account weakness).
 - The cost: the number of Diamonds is not capped. If very good players or bots multiply, Diamond gets less rare. Bot play remains an open point for mainnet.
 
 **Changes**

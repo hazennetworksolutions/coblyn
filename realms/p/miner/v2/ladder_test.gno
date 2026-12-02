@@ -76,7 +76,7 @@ func TestBadgeThresholds(t *testing.T) {
 	}
 }
 
-// Security review F1 (v1): clones tied at the top used to overflow the rank
+// Security review of v1: clones tied at the top used to overflow the rank
 // slots and take every Diamond and Sapphire away. With thresholds, ties and
 // clones change nobody else's badge.
 func TestClonesTakeNoBadge(t *testing.T) {

@@ -256,8 +256,8 @@ Made while the repository was private; its git history starts at 0.6.60.
 #### Changed
 - Realm v2 after the internal security review of realm v1, which found no critical or high issue (no fund loss, no
   writing another player's farm, authority checks correct) and two weaknesses in the rank badges.
-- F1 (medium): clone accounts tying at the top could erase the Sapphire and Diamond badges of every player below them.
-  F2 (low): scripted side accounts could add rank slots. Fixed by making Sapphire (4,200,000) and Diamond (5,200,000)
+- A medium-severity weakness: clone accounts tying at the top could erase the Sapphire and Diamond badges of every
+  player below them. A low-severity one: scripted side accounts could add rank slots. Fixed by making Sapphire (4,200,000) and Diamond (5,200,000)
   fixed thresholds like every other badge, so no other account can take a badge away or create one.
 - `eco.RankBadge(v)` is now the threshold badge; `Ladder.Cuts()` only counts results at or above the thresholds.
   `SeasonResult` keeps its fields, with the fixed thresholds as cutoffs. Share cards no longer print a "TOP 2%" line.

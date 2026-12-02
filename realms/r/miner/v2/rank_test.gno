@@ -120,8 +120,8 @@ func TestRankRule(cur realm, t *testing.T) {
 	}
 }
 
-// Tied results get their threshold badge, however many tie (security review
-// F1: in v1, a tie group bigger than the rank slots got none).
+// Tied results get their threshold badge, however many tie (security review of
+// v1: a tie group bigger than the rank slots got none).
 func TestRankTies(cur realm, t *testing.T) {
 	open()
 	vals := []float64{6e6, 6e6, 6000000.4, 4.5e6, 4.5e6, 4.4e6}
@@ -272,7 +272,7 @@ func TestLadderFollowsProjection(cur realm, t *testing.T) {
 }
 
 // Accounts that only join, or play a little, change nobody's badge
-// (review H1, F2: in v1 they could create rank slots).
+// (security review of v1: they could create rank slots).
 func TestSlotsIgnoreEmptyAccounts(cur realm, t *testing.T) {
 	for _, empties := range []int{0, 48, 98} {
 		open()
