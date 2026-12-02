@@ -9,7 +9,7 @@
 
 <p align="center"><b>A gnome crew builds your GPU-mining farm, from a bedroom to an Arctic hall. A 28-day economy (halvings, power bills, card generations) runs in your browser, and a Gno realm replays all of it before it records your score.</b></p>
 
-![A gnome carries a boxed graphics card to the rig and installs it](docs/img/coblyn-delivery.gif)
+![In the Warehouse, the courier gnome wheels in a boxed graphics card and a technician gnome fits it into the rig](docs/img/coblyn-delivery.gif)
 
 ## At a glance
 
@@ -195,9 +195,15 @@ The realm exposes read functions and events that other realms and tools can use:
 - **Rooms with a story:** a first builder's bedroom with a half-built rig, a garage with a duct out of the door, a
   shipping container, a warehouse with a loading door, a data center with cold aisles, and an Arctic hall that heats
   the town greenhouse.
+
+![The six facilities, filled with rigs: Bedroom, Garage, Container Farm, Warehouse, Data Center, Arctic Hall](docs/img/rooms.jpg)
+
 - **An economy with seasons:** halvings, a growing network, electricity prices per room, card generations, daily
   market events and offers make each week of a season play differently.
 - **Badges as art:** ten badge tiers drawn by a deterministic SVG generator (`art/badges/`), with winter editions.
+  Alpha Season badges carry a gold α seal that later seasons do not get.
+
+![A Diamond badge card from the Alpha Season: the gnome emblem with the gold alpha seal and the winter snowflake, season Alpha, facility Arctic Hall](docs/img/badge-alpha.jpg)
 
 ## Development timeline
 
