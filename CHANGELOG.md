@@ -2,14 +2,16 @@
 
 Every release of the site, with the date its tag was made. The git history of this repository starts at 0.6.60 (it was
 squashed into one commit before the repository went public); the dates below come from the release tags kept in the
-full history. Dated on-chain evidence that does not depend on git:
+full history. The chain keeps its own dated record, independent of git:
 
-| Evidence | Where | Date |
+| Date | On-chain milestone (Onyx testnet) | Blocks |
 |---|---|---|
-| Economy package and realm v2 uploaded | Onyx blocks 1399270 (package) and 1399274 (realm) | 25 Nov 2026 |
-| Rehearsal realm v2 uploaded | Onyx block 1399276 | 25 Nov 2026 |
-| `Start` of the Alpha Season on the main realm | Onyx block 1549860 | 1 Dec 2026 |
-| The version the site is running | <https://testnet.coblyn.xyz/VERSION> | live |
+| 19 Nov 2026 | First economy package and realm v1 uploaded, under an earlier working title | 1250992–1251011 |
+| 23 Nov 2026 | Economy package and realm v1 uploaded under the Coblyn name, with a rehearsal realm | 1350484–1350514 |
+| 25 Nov 2026 | Economy package and realm v2 uploaded, with the security review fixes (0.6.38), and the rehearsal realm v2 | 1399270, 1399274, 1399276 |
+| 27 Nov 2026 | Rehearsal season started on the rehearsal realm v2 (`Start`): Join and Collect tested with a real wallet | 1449937 |
+| 1 Dec 2026 | `Start` of the Alpha Season scheduled on the main realm, for 3 Dec 15:00 UTC | 1549860 |
+| live | The version the site is running | <https://testnet.coblyn.xyz/VERSION> |
 
 Two dates split the list: the Gnome Tavern hackathon opened on **23 Nov 2026**, and this repository became public on
 GitHub on **3 Dec 2026**, when the Alpha Season opened.

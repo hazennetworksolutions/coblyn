@@ -199,6 +199,23 @@ The realm exposes read functions and events that other realms and tools can use:
   market events and offers make each week of a season play differently.
 - **Badges as art:** ten badge tiers drawn by a deterministic SVG generator (`art/badges/`), with winter editions.
 
+## Development timeline
+
+| Date | Stage |
+|---|---|
+| 14 Nov 2026 | First build of the browser game (0.1.0); economy, rooms and badges in the following days |
+| 16 Nov 2026 | Gno.land link: economy package and season realm, Join and Collect from the game (0.5.0); realm v1 internal review |
+| 19 Nov 2026 | First packages uploaded to the Onyx testnet (blocks 1250992–1251011) |
+| 23 Nov 2026 | The Gnome Tavern hackathon opens; the game becomes Coblyn, packages uploaded under the new name (block 1350484) |
+| 23–27 Nov | All six rooms redesigned, achievements, leaderboard, How to play tour, sound rework |
+| 25 Nov 2026 | Realm v2 with the security review fixes uploaded (blocks 1399270–1399276) |
+| 27 Nov 2026 | Rehearsal season started on chain; Join and Collect tested with a real wallet (block 1449937) |
+| 1 Dec 2026 | Alpha Season scheduled on the main realm (block 1549860); own domain coblyn.xyz |
+| 2 Dec 2026 | Jury demo mode, player verifier, gnome theme, this README |
+| 3 Dec 2026 | Alpha Season opens at 15:00 UTC; this repository becomes public |
+
+Every release with its date: [`CHANGELOG.md`](CHANGELOG.md).
+
 ## What's new during the hackathon
 
 The game started on 14 Nov 2026; the hackathon opened on 23 Nov. Every release since then, with its date, is in
