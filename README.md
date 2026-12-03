@@ -82,9 +82,10 @@ bash tools/ci-gno-test.sh <path-to-gno-source>                 # 46 unit tests +
 
 ### Security review
 
-The realm went through independent security review passes before launch (16 and 25 Nov 2026). The final pass found
-no critical or high issue and fuzzed the move parser and state codec with 10.5 million inputs. Realm v2 carries the
-fixes, covered by tests such as `TestClonesTakeNoBadge` and `TestRankTies`.
+Reviewed in several security passes by different models, most recently Claude Mythos 5.2 (Anthropic's security model,
+available through its Cyber Verification Program) on 3 Dec 2026: no critical or high issues found. Earlier passes
+fuzzed the move parser and state codec with 10.5 million inputs; realm v2 carries their fixes, under tests such as
+`TestClonesTakeNoBadge` and `TestRankTies`.
 
 ### Build on it
 
