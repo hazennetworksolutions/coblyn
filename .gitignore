@@ -1,6 +1,5 @@
 dist/
 node_modules/
 .DS_Store
-.claude/
 # per-card review renders (node art/badges/build.mjs --png); the SVGs and the two contact sheets are tracked
 art/badges/out/share-*-colour.png
