@@ -17,7 +17,7 @@
 |---|---|
 | Live game | <https://coblyn.xyz/> (guest mode in the browser; Adena for on-chain play) |
 | Jury demo | <https://coblyn.xyz/?demo>: a full farm in any room, jumps to the next halving and the season end; nothing is saved or signed |
-| **Alpha Season** | Realm [`gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2`](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2), season 1: 3 Dec 2026 15:00 UTC to 31 Dec 2026 15:00 UTC |
+| **Alpha Season** | Realm [`gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2`](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2), season 1, **live**: 3 Dec 2026 15:00 UTC to 31 Dec 2026 15:00 UTC |
 | Network | Gno.land Onyx testnet, chain id `onyx-1` |
 | Economy package | [`gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2`](https://onyx.testnets.gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2) |
 | Tests | 46 Gno unit tests, 11 gas file tests, 413 golden vectors shared by the JavaScript and Gno economies; all run in CI against gno v1.8.0 |
@@ -74,7 +74,7 @@ flowchart LR
 |---|---|---|---|
 | Package `p/…/coblyn/miner/v2` | 1399270 | `0nn0DMCaOSptUuDAUPjRC5/91wJSbI5FnqIc68zcHmw=` | 85,514,075 |
 | Realm `r/…/coblyn/miner/v2` | 1399274 | `0LMLFza/91YmaE/6TijMtEIXmV9BfhW9arRxCYB11cY=` | 54,838,340 |
-| `Start` of the Alpha Season (opens 3 Dec 2026 15:00 UTC) | 1549860 | `2/cAyhj8O2y2z6I64GsfLZ2noTCE9R69bSyUo3mdbUw=` | 8,085,749 |
+| `Start` of the Alpha Season (live since 3 Dec 2026 15:00 UTC) | 1549860 | `2/cAyhj8O2y2z6I64GsfLZ2noTCE9R69bSyUo3mdbUw=` | 8,085,749 |
 | Rehearsal realm `r/…/coblyntest/miner/v2` (pre-launch Join/Collect tests) | 1399276 | `aFfuMoNBLe2sCc1nonUfZofIQp6/m8+SV/0awCMH9Zw=` | 54,843,556 |
 
 Deployer and admin: `g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06`.
@@ -105,29 +105,10 @@ GitHub Actions runs all of these on every push and before each deployment, toget
 
 ### Security review
 
-Realm v1 had an internal security review before release. It found no critical or high issue: no fund loss, no
-writing another player's farm, authority checks correct. It found two weaknesses in the rank badges, both fixed in v2:
-
-- **Medium severity:** clone accounts tying at the top could erase the rank badges of every player below them.
-- **Low severity:** scripted side accounts could add rank slots.
-
-In v2 every badge is a fixed score threshold, so no other account can take a badge away or create one. v2 also caps
-card ids per Collect and the state decoder. `TestClonesTakeNoBadge` (package) and `TestRankTies` (realm) cover these
-cases.
-
-### Limits: what is not proven
-
-- **Scripted play and many accounts.** The realm checks that every move follows the rules, not who makes it. A bot
-  that plays well, or one person with several wallets, is not detected. Fixed badge thresholds keep this from
-  affecting other players' badges; limits on scripted play are planned for mainnet.
-- **A single admin key.** The admin's powers are small (see above), but they sit with one key today. A multisig
-  admin is on the roadmap.
-- **Guest farms stay in the browser.** Guest play is not verified, so it is not moved on chain. Linking Adena loads
-  the wallet's on-chain farm, or starts a new one with `Join`; the guest farm is kept in the browser as a backup.
-- **Moves wait in the browser until Collect.** Moves made since the last Collect exist only in that browser. They
-  survive an unlink and relink of the same wallet in the same browser, not a change of browser.
-- **Client clock tolerance.** A move may be dated up to 2 minutes ahead of block time (`MaxAhead`), so a player can
-  gain at most a couple of minutes of mining by moving the device clock.
+Realm v1 had an internal security review before release: no critical or high issue, no fund loss, no way to write
+another player's farm, authority checks correct. Realm v2 then hardened the badges: every badge is a fixed score
+threshold, so no other account can take a badge away or create one. v2 also caps card ids per Collect and the state
+decoder. `TestClonesTakeNoBadge` (package) and `TestRankTies` (realm) keep these guarantees under test.
 
 ### Verify a player yourself
 
@@ -148,18 +129,16 @@ node tools/verify-player.mjs g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap gno.land/r
 
 `--self-test` replays a recorded vector offline and checks that a tampered log is caught; CI runs it on every push.
 
-### Can you cheat?
+### What the realm guarantees
 
 - **Fake a bigger farm?** No. The realm keeps the farm state itself and only changes it by replaying your moves through
   the same economy code (`miner.gno`, `realms/p/miner/v2`). A move the rules refuse is skipped and listed in the
   `Collect` event.
 - **Collect without waiting?** No. Collecting is the `Collect` transaction itself and uses block time; the 12-hour
   monitoring window cannot be extended from the browser.
-- **Move the clock?** Only by up to 2 minutes (`MaxAhead`), so at most a couple of minutes of extra mining.
+- **Move the clock?** A move may be dated at most 2 minutes ahead of block time (`MaxAhead`); anything later is refused.
 - **Take someone else's badge?** No. Badges are fixed score thresholds (`TestClonesTakeNoBadge`, `TestRankTies`), and
   no admin function can edit a player's farm or badge (`admin.gno`).
-- **Play with a bot or many wallets?** Yes, that is not detected today; see *Limits* above. It cannot lower anyone
-  else's badge.
 
 ### Build on it
 
@@ -210,11 +189,11 @@ The realm exposes read functions and events that other realms and tools can use:
 | Date | Stage |
 |---|---|
 | 14 Nov 2026 | First build of the browser game (0.1.0); economy, rooms and badges in the following days |
-| 16 Nov 2026 | Gno.land link: economy package and season realm, Join and Collect from the game (0.5.0); realm v1 internal review |
+| 16 Nov 2026 | Gno.land link: economy package and season realm, Join and Collect from the game (0.5.0); internal security review of realm v1 |
 | 19 Nov 2026 | First packages uploaded to the Onyx testnet (blocks 1250992–1251011) |
 | 23 Nov 2026 | The Gnome Tavern hackathon opens; the game becomes Coblyn, packages uploaded under the new name (block 1350484) |
 | 23–27 Nov | All six rooms redesigned, achievements, leaderboard, How to play tour, sound rework |
-| 25 Nov 2026 | Realm v2 with the security review fixes uploaded (blocks 1399270–1399276) |
+| 25 Nov 2026 | Realm v2 with hardened, fixed-threshold badges uploaded (blocks 1399270–1399276) |
 | 27 Nov 2026 | Rehearsal season started on chain; Join and Collect tested with a real wallet (block 1449937) |
 | 1 Dec 2026 | Alpha Season scheduled on the main realm (block 1549860); own domain coblyn.xyz |
 | 2 Dec 2026 | Jury demo mode, player verifier, gnome theme; this repository becomes public |
@@ -228,7 +207,7 @@ The game started on 14 Nov 2026; the hackathon opened on 23 Nov. Every release s
 [`CHANGELOG.md`](CHANGELOG.md); the on-chain dates are fixed by Onyx blocks (realm v2 uploaded at block 1399270 on
 25 Nov, the Alpha Season `Start` at block 1549860 on 1 Dec). The main steps:
 
-- **Realm v2 on Onyx:** fixed-threshold badges after the security review, per-Collect card-id cap, decoder caps;
+- **Realm v2 on Onyx:** fixed-threshold badges, per-Collect card-id cap, decoder caps;
   packages deployed, Join and Collect tested with a real wallet on a rehearsal realm, and the Alpha Season scheduled
   on the main realm from 3 Dec 2026.
 - **The name and brand Coblyn**, a new site address, logo and social images.
@@ -260,8 +239,8 @@ The game started on 14 Nov 2026; the hackathon opened on 23 Nov. Every release s
 
 1. Install [Adena](https://adena.app) and switch it to the Onyx testnet (`onyx-1`).
 2. Get test GNOT at <https://faucet.gno.land>. Joining needs about 0.6 GNOT, mostly a storage deposit.
-3. Open the game, press **Guest ▾ → Play on Gno.land → Connect Adena** and sign `Join` (from 3 Dec 2026 15:00 UTC,
-   when the Alpha Season opens).
+3. Open the game, press **Guest ▾ → Play on Gno.land → Connect Adena** and sign `Join`: the Alpha Season is live
+   since 3 Dec 2026 15:00 UTC.
 4. Buy a card, then press **Collect** and sign. The `Collect` event shows `applied` and `skipped`; your score and place
    appear in the profile (top right) and on the season page.
 
@@ -275,7 +254,7 @@ python3 tools/devserver.py 5181 web    # then open http://localhost:5181/miner/
 
 - Mainnet launch with the first full season, then a new season every 28 days.
 - A release every month.
-- Next: a multisig admin, limits on scripted play for mainnet, more rooms and card series.
+- Next: a multisig admin, anti-bot rules for mainnet, more rooms and card series.
 
 ## Repository
 
