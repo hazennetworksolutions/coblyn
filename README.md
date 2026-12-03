@@ -22,7 +22,7 @@
 | Economy package | [`gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2`](https://onyx.testnets.gno.land/p/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2) |
 | Tests | 46 Gno unit tests, 11 gas file tests, 413 golden vectors shared by the JavaScript and Gno economies; all run in CI against gno v1.8.0 |
 | Code | Gno: 2,543 lines (package) + 1,275 lines (realm), tests excluded. Game client: plain ES modules, no build step |
-| Releases | 73 site releases since 14 Nov 2026, 48 of them during the hackathon: [`CHANGELOG.md`](CHANGELOG.md) |
+| Releases | 73 site releases since 14 Nov 2026, 48 of them during the hackathon: [`CHANGELOG.md`](CHANGELOG.md). The git history was condensed when the repository went public (2 Dec); each release keeps its date in the CHANGELOG, and the on-chain milestones are checkable by block and transaction hash |
 
 ## What Coblyn is
 
