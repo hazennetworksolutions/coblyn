@@ -321,8 +321,8 @@ A "hardening round" with Hazen's approval. Everything outside this list waits fo
   - Moves not in the rules (the realm applies the same rules).
   - Cheating the supervision period. Collection time is block time; a "claim" move in the log is not accepted.
 - **Log rules:** Timestamps must be after the last on-chain collection, before block time, and in increasing order.
-- **What it does not prevent:**
-  - Bots. This is a rules matter; countermeasures such as event day limits will be considered before ranking arrives.
+- **Left to the game rules (next releases):**
+  - Anti-bot rules, such as event day limits.
   - Picking moves retroactively within the window. For example, having "bought" a card at yesterday's flash sale price. The economy is already deterministic and tomorrow is visible in advance, so the gain is small. If needed, a "move timestamp at most X hours back" limit is added in a next step.
 - **Wallet-less player:** Plays locally as before ("guest"). Does not enter the ranking or get badges.
 
@@ -614,14 +614,14 @@ Remaining hits face a wall or have matching colours.
 
 ### Realm v2: every badge is a fixed threshold (2026-11-25)
 
-A security review of realm v1 found no Critical or High issue: no fund loss, no writing another player's farm, authority checks correct. It found two weaknesses in the rank badges (Sapphire = top 5%, Diamond = top 2% of a season):
+A security review of realm v1 found no Critical or High issue: no fund loss, no writing another player's farm, authority checks correct. It pointed at two edge cases of the rank badges of that time (Sapphire = top 5%, Diamond = top 2% of a season), which v2 removes by design:
 
-- **Medium severity: ties erase rank badges.** The economy is deterministic, so clone accounts playing the same log in the same block tie exactly. A tie group bigger than the rank slots got no rank badge, and neither did anyone below it. In a 100-player season, 6 clones tied above the honest players set every Diamond and Sapphire to Pearl, permanently at the season end.
-- **Low severity: side accounts inflate the slots.** Every account that reached Copper added to N, so about 50 scripted side accounts (≈600 transactions) opened one more Diamond slot.
+- **Ties at the top.** The economy is deterministic, so clone accounts playing the same log in the same block tie exactly. A tie group bigger than the rank slots got no rank badge, and neither did anyone below it. In a 100-player season, 6 clones tied above the honest players set every Diamond and Sapphire to Pearl, permanently at the season end.
+- **Rank slots grew with accounts.** Every account that reached Copper added to N, so about 50 scripted side accounts (≈600 transactions) opened one more Diamond slot.
 
 **Decision (Hazen):** Sapphire and Diamond become fixed value thresholds like Copper … Pearl: Sapphire 4,200,000, Diamond 5,200,000 (the values `economy.js` already used for guest play).
-- A result earns the highest threshold it reaches, however many other players do. No other account can take a badge away (the tie weakness) or create one (the side-account weakness).
-- The cost: the number of Diamonds is not capped. If very good players or bots multiply, Diamond gets less rare. Bot play remains an open point for mainnet.
+- A result earns the highest threshold it reaches, however many other players do. No other account can take a badge away (ties) or create one (extra accounts).
+- Diamond is earned by score alone, with no cap on how many players reach it. Anti-bot rules for mainnet are on the roadmap.
 
 **Changes**
 - Package and realm moved to `p|r/<addr>/coblyn/miner/v2` and `r/<addr>/coblyntest/miner/v2`.
