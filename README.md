@@ -150,4 +150,4 @@ Solutions; the code that generates the scenes, gnomes and badges is part of the 
 
 ---
 
-Built on [gno.land](https://gno.land) by [Hazen Network Solutions](https://hazennetworksolutions.com).
+Built on [gno.land](https://gno.land) by [Hazen Network Solutions](https://hazennetworksolutions.com/), a validator on Gno.land and AtomOne mainnet.
