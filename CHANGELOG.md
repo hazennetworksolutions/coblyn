@@ -2,15 +2,17 @@
 
 Every release of the site, with the date its tag was made. The git history of this repository starts at 0.6.60 (it was
 squashed into one commit before the repository went public); the dates below come from the release tags kept in the
-full history. The chain keeps its own dated record, independent of git:
+full history. The chain keeps its own dated record, independent of git; every hash below can be looked up on the Onyx indexer or
+any Onyx RPC (`tx` by hash), with the deployer `g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06` as the signer:
 
-| Date | On-chain milestone (Onyx testnet) | Blocks |
+| Date | On-chain milestone (Onyx testnet) | Block · transaction hash |
 |---|---|---|
-| 19 Nov 2026 | First economy package and realm v1 uploaded, under an earlier working title | 1250992–1251011 |
-| 23 Nov 2026 | Economy package and realm v1 uploaded under the Coblyn name, with a rehearsal realm | 1350484–1350514 |
-| 25 Nov 2026 | Economy package and realm v2 uploaded, with the security review fixes (0.6.38), and the rehearsal realm v2 | 1399270, 1399274, 1399276 |
-| 27 Nov 2026 | Rehearsal season started on the rehearsal realm v2 (`Start`): Join and Collect tested with a real wallet | 1449937 |
-| 1 Dec 2026 | `Start` of the Alpha Season scheduled on the main realm, for 3 Dec 15:00 UTC | 1549860 |
+| 19 Nov 2026 | First economy package and realm v1 uploaded, under an earlier working title | 1250992 · `MSRbWHhT0CUZJwSYmivUdEyDoRcYYfWafwJ0ORNulmQ=`<br>1251011 · `n2Biq1OKqJdB3EBrqxgP9yYlYws+CDvXqkArG8NTpRU=` |
+| 23 Nov 2026 | Economy package and realm v1 uploaded under the Coblyn name, with a rehearsal realm | 1350484 · `cjm5Gmutj3bUm6bazE22rkFc41NkguYbQO2Um9Qq+jc=`<br>1350514 · `0BdMJcBI7omF90M3JhaGsdBaLRuhXIlHfJpYUaboh/g=` |
+| 25 Nov 2026 | Economy package and realm v2 uploaded, with the security review fixes (0.6.38), and the rehearsal realm v2 | 1399270 · `0nn0DMCaOSptUuDAUPjRC5/91wJSbI5FnqIc68zcHmw=`<br>1399274 · `0LMLFza/91YmaE/6TijMtEIXmV9BfhW9arRxCYB11cY=`<br>1399276 · `aFfuMoNBLe2sCc1nonUfZofIQp6/m8+SV/0awCMH9Zw=` |
+| 27 Nov 2026 | Rehearsal season started on the rehearsal realm v2 (`Start`): Join and Collect tested with a real wallet | 1449937 · `QKLSEwuoHpXtSoCxafWXVgaaWZ3qDAt0mJE3rWvBZww=` |
+| 1 Dec 2026 | `Start` of the Alpha Season scheduled on the main realm, for 3 Dec 15:00 UTC | 1549860 · `2/cAyhj8O2y2z6I64GsfLZ2noTCE9R69bSyUo3mdbUw=` |
+| 3 Dec 2026 | The Alpha Season opens on the main realm at 15:00 UTC, as scheduled by the `Start` above | (no transaction: the season clock) |
 | live | The version the site is running | <https://testnet.coblyn.xyz/VERSION> |
 
 Two dates split the list: the Gnome Tavern hackathon opened on **23 Nov 2026**, and this repository became public on
