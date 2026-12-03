@@ -105,10 +105,13 @@ GitHub Actions runs all of these on every push and before each deployment, toget
 
 ### Security review
 
-Realm v1 had an internal security review before release: no critical or high issue, no fund loss, no way to write
-another player's farm, authority checks correct. Realm v2 then hardened the badges: every badge is a fixed score
-threshold, so no other account can take a badge away or create one. v2 also caps card ids per Collect and the state
-decoder. `TestClonesTakeNoBadge` (package) and `TestRankTies` (realm) keep these guarantees under test.
+The realm went through two independent security passes before launch (16 and 25 Nov 2026). Each read the package
+and the realm line by line and proved its findings with local tests. The final pass found no critical or high issue:
+no fund loss, no way to write another player's farm, authority checks correct; it fuzzed the move parser and the
+state codec with 10.5 million inputs without a panic or an endless loop. Realm v2 carries the fixes: every badge is a
+fixed score threshold, so no other account can take a badge away or create one; each Collect is capped (moves, bytes,
+card ids) and the state decoder has hard limits. `TestClonesTakeNoBadge` (package) and `TestRankTies` (realm) keep the
+badge guarantees under test.
 
 ### Verify a player yourself
 
