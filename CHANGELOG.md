@@ -20,6 +20,11 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 4 Dec 2026 (README only, no site release)
+
+#### Added
+- README: link to the demo video (<https://youtu.be/2sM2kTatRbQ>, 2 min) under the logo.
+
 ## During the hackathon, before the repository went public (23 Nov – 2 Dec 2026)
 
 Made while the repository was private; its git history starts at 0.6.60.

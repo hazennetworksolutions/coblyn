@@ -4,7 +4,7 @@
     <img src="art/brand/logo/coblyn-lockup-dark.svg" alt="Coblyn" width="360">
   </picture>
 </p>
-<p align="center"><b>▶ Demo video:</b> added with the submission</p>
+<p align="center"><b>▶ <a href="https://youtu.be/2sM2kTatRbQ">Watch the demo video</a></b> (2 min)</p>
 <p align="center"><b><a href="https://coblyn.xyz/">Play now</a></b> (free, no wallet) · <b><a href="https://coblyn.xyz/?demo">Jury demo</a></b> · <a href="https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2">Season page on Onyx</a></p>
 
 <p align="center"><b>A gnome crew builds your GPU-mining farm, from a bedroom to an Arctic hall. You play free in the browser; a Gno realm replays every move and records your score.</b></p>
