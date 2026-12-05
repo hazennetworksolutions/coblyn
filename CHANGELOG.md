@@ -20,6 +20,11 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.63 — 5 Dec 2026
+
+#### Fixed
+- The page loads `app.js?v=21`, so browsers fetch the 0.6.62 fix at once instead of after their cached copy expires.
+
 ### 0.6.62 — 5 Dec 2026
 
 #### Fixed
