@@ -1,4 +1,4 @@
-// Mining facility: realistic 3D scene (three.js, PBR, environment reflections; AO, shadows and bloom on desktop).
+// Mining facility: realistic 3D scene (three.js, PBR, environment reflections; shadows and bloom on desktop).
 // Hardware models live in models.js; this file has the rooms, props, lights and the render loop.
 // Cards and rigs are drawn with InstancedMesh: even 80 cards in the data center cost a few dozen
 // draw calls. There are no model files; everything is generated in code with canvas textures.
@@ -9,7 +9,6 @@ import { RoundedBoxGeometry } from './vendor/three/addons/geometries/RoundedBoxG
 import { RectAreaLightUniformsLib } from './vendor/three/addons/lights/RectAreaLightUniformsLib.js';
 import { EffectComposer } from './vendor/three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './vendor/three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from './vendor/three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from './vendor/three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils.js';
@@ -34,9 +33,11 @@ RectAreaLightUniformsLib.init();
 // and showed no visible difference side by side (full arctic hall, High, pixel ratio 1.5:
 // 38.6–43.6 → 23.9–27.1 ms; the user's choice 2026-11-23).
 export const GFX_LEVELS = [
-  { name: 'Low', pr: MOBILE ? 1.25 : 1, shadows: false, bloom: false, gtao: false, area: false },
-  { name: 'Medium', pr: 1.25, shadows: true, bloom: true, gtao: false, area: false },
-  { name: 'High', pr: 1.5, shadows: true, bloom: true, gtao: true, area: 'window' },
+// GTAO (ambient occlusion) was on High until 0.6.64: its noisy, denoised occlusion blurred the thin rig frames
+// and card edges, so High looked softer than Medium (the user's call 2026-12-06: off, High = sharper Medium).
+  { name: 'Low', pr: MOBILE ? 1.25 : 1, shadows: false, bloom: false, area: false },
+  { name: 'Medium', pr: 1.25, shadows: true, bloom: true, area: false },
+  { name: 'High', pr: 1.5, shadows: true, bloom: true, area: 'window' },
 ];
 export const GFX_MODES = ['auto', 'high', 'medium', 'low'];
 const GFX_FIXED = { high: 2, medium: 1, low: 0 };
@@ -723,15 +724,11 @@ export class Scene {
       // materials compiled with (or without) shadow maps must recompile
       if (live) this.scene.traverse((o) => { for (const m of [].concat(o.material || [])) m.needsUpdate = true; });
     }
-    const post = L.bloom || L.gtao;
+    const post = L.bloom;
     if (post && !this.composer && this.camera) {
       const target = new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType });
       this.composer = new EffectComposer(r, target);
       this.composer.addPass(new RenderPass(this.scene, this.camera));
-      this.gtao = new GTAOPass(this.scene, this.camera, 1, 1);
-      this.gtao.blendIntensity = 0.9;
-      this.gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 2, thickness: 1.5, scale: 1.2, samples: 16 });
-      this.composer.addPass(this.gtao);
       this.bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.28, 0.35, 0.9);
       this.composer.addPass(this.bloom);
       this.composer.addPass(new OutputPass());
@@ -739,7 +736,6 @@ export class Scene {
     this.usePost = post && !!this.composer;
     this.applyArea();
     if (this.composer) {
-      this.gtao.enabled = L.gtao;
       this.bloom.enabled = L.bloom;
       this.composer.setPixelRatio(pr);
     }
@@ -791,7 +787,6 @@ export class Scene {
     this.camera.updateProjectionMatrix();
     if (this.composer) {
       this.composer.setSize(w, h);
-      this.gtao.setSize(w, h);
       this.bloom.setSize(w, h);
     }
     this.settleUntil = performance.now() + 1500;

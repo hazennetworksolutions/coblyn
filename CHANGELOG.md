@@ -20,6 +20,13 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.64 — 6 Dec 2026
+
+#### Changed
+- Graphics: High no longer uses GTAO (ambient occlusion). Its noisy, denoised shading blurred the thin rig frames and
+  card edges, so High looked softer than Medium. High is now Medium at a higher resolution (pixel ratio 1.5) with the
+  window lights, sharp and faster.
+
 ### 0.6.63 — 5 Dec 2026
 
 #### Fixed

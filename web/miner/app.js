@@ -2,7 +2,7 @@
 // All player-facing text and code comments are English.
 import './storage.js?v=4'; // first: moves saves from the old key prefix before anything reads storage
 import * as E from './economy.js?v=4';
-import { Scene } from './scene.js?v=10';
+import { Scene } from './scene.js?v=11';
 import { sound } from './sound.js?v=5';
 
 import * as C from './chain.js?v=5';
