@@ -1211,9 +1211,28 @@ async function collectOnChain() {
   $('claim').disabled = true;
   $('claim').textContent = 'Signing…';
   let prevClaim = null;
+  // Adena answers once the transaction is in a block on its own node; the RPC the game reads from can
+  // still be a block behind, and reading the farm then would bring back the state from before this
+  // Collect (the actions just sent would look undone). Wait until the realm shows this Collect.
+  const fresh = async () => {
+    for (let i = 0; i < 20; i++) {
+      const r = await C.state(chain.addr).catch(() => null);
+      if (r && (prevClaim === null || r.lastClaim > prevClaim)) return r;
+      await new Promise((ok) => setTimeout(ok, 1500));
+    }
+    return null;
+  };
   const done = async (skipped, before) => {
-    const remote = await C.state(chain.addr);
-    if (remote) st = remote;
+    $('claim').textContent = 'Confirming…';
+    const remote = await fresh();
+    if (!remote) {
+      // sent, but not visible yet: keep the farm as played; the next load or Collect reads the chain
+      chain.log = [];
+      save();
+      renderAll();
+      return toast('Collect sent. The network is slow to show it: reload in a minute to see the result', 6000);
+    }
+    st = remote;
     chain.log = [];
     clock = { real: Date.now(), game: Date.now() };
     save();

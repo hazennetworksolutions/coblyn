@@ -20,6 +20,14 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.62 — 5 Dec 2026
+
+#### Fixed
+- After a Collect the game now waits until the realm shows that Collect before loading the farm from chain. The
+  RPC the game reads can be a block behind the wallet's node; reading too early brought back the farm as it was
+  before the Collect, so a rig swap that the realm had applied looked undone, and actions made on that view were
+  skipped by the next Collect. While it waits the button reads "Confirming…".
+
 ### 4 Dec 2026 (README only, no site release)
 
 #### Added

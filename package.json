@@ -1,6 +1,6 @@
 {
   "name": "coblyn",
-  "version": "0.6.61",
+  "version": "0.6.62",
   "type": "module",
   "private": true,
   "scripts": {
