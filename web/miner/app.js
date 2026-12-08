@@ -1290,6 +1290,26 @@ $('tab-farm').addEventListener('click', (e) => {
     renderSide();
   }
 });
+// A new guest farm joins the season that is running on chain, as Join does: same season number and start,
+// born now (so it gets the newcomer boost). Only a farm from the last hour with no action yet is moved, so
+// nothing a guest did is lost; older guest farms finish their own season.
+function alignGuest(s) {
+  if (DEMO || chain.addr || !s || s.halted || !(s.season > 0) || !s.seasonStart) return false;
+  if (st.season === s.season && st.seasonStart === s.seasonStart) return false;
+  const t = Date.now();
+  const untouched = st.nextId === 2 && st.rigs.length === 1 && st.room === 0 && st.watch === 0 && st.cards[1] &&
+    !st.cards[1].oc && !st.offersBought.length && !st.history.length;
+  if (!untouched || t - st.born > 3600e3 || t >= s.seasonEnd) return false;
+  const tip = st.tip;
+  st = E.newState(t);
+  st.season = s.season;
+  st.seasonStart = s.seasonStart;
+  if (tip) st.tip = tip;
+  clock = { real: t, game: t };
+  lastHalvings = Math.floor(Math.max(0, day()) / E.NET.halvingDays);
+  save();
+  return true;
+}
 // Season clock from the realm: at load, then every 5 minutes (season changes).
 let seasonReq = 0;
 function refreshSeason() {
@@ -1301,6 +1321,7 @@ function refreshSeason() {
     const was = JSON.stringify([ui.chainLive, ui.chainMe]);
     ui.chainLive = s || false;
     ui.chainMe = me;
+    if (alignGuest(s)) return renderAll();
     if (ui.tab === 'farm' && JSON.stringify([ui.chainLive, ui.chainMe]) !== was) renderSide();
   });
 }

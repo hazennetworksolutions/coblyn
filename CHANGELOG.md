@@ -21,6 +21,14 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.65 — 8 Dec 2026
+
+#### Changed
+- A new guest farm now joins the season that is running on chain, as `Join` does: the same season start, so the
+  season clock, the day, the halvings and the newcomer boost match the Alpha Season (before, a guest played a
+  28-day season of its own that started on the first visit). Only a farm from the last hour with no action yet is
+  moved; guest farms already in play finish their own season, so nothing a guest did is lost.
+
 ### 8 Dec 2026 (repository and chain, no site release)
 
 #### Added
