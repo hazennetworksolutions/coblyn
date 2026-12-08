@@ -17,9 +17,23 @@
 |---|---|
 | **Alpha Season** | **Live** on the Onyx testnet, 3 Dec 15:00 UTC → 31 Dec 15:00 UTC · realm [`r/g1jz6j9…/coblyn/miner/v2`](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2) |
 | Jury demo | <https://coblyn.xyz/?demo>: a full farm in any room, jumps to the next halving and the season end; nothing saved or signed |
-| Tests | 46 Gno unit tests, 11 gas file tests, 413 golden vectors shared by the JS and Gno economies; CI against gno v1.8.0 |
+| Tests | 120 Gno tests: 105 unit tests and 11 gas file tests for the game, 4 for the Tavern example; 413 golden vectors shared by the JS and Gno economies; CI against gno v1.8.0 |
 | Code | Gno 2,543 lines (package) + 1,275 (realm). Client: plain ES modules and three.js, no build step |
-| Releases | 73 since 14 Nov 2026, dated in [`CHANGELOG.md`](CHANGELOG.md); on-chain milestones listed there by block and tx hash |
+| Releases | 76 since 14 Nov 2026, dated in [`CHANGELOG.md`](CHANGELOG.md); on-chain milestones listed there by block and tx hash |
+
+## For judges: evidence per criterion
+
+| Criterion | What you can check, and where |
+|---|---|
+| **Technical** | The realm replays every logged move at block time with a one-to-one Gno port of the game's economy ([`realms/p/miner/v2`](realms/p/miner/v2)); 413 golden vectors keep the JavaScript and Gno economies bit-identical. 120 Gno tests run in CI on every push, against gno v1.8.0 (the version Onyx runs). `node tools/verify-player.mjs g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap` replays a live player's 37 transactions and reports `MATCH: 222 compared values agree, all bit-exact` (8 Dec 2026). |
+| **User appeal** | [Play now](https://coblyn.xyz/): free, no wallet, a farm in seconds. Six rooms, 16 card models, daily events and offers, tasks with streaks, 27 achievements, a season leaderboard and share cards; a phone layout and three graphics levels. |
+| **Creativity** | A score the chain computes: the browser plays instantly, the realm re-runs the moves and keeps the result. Badges are fixed thresholds that no admin or other account can change, and other realms build on the results: [Coblyn Tavern](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/tavern) gives every badge holder a title, read live from the season realm. |
+| **Docs & demo** | [2-minute video](https://youtu.be/2sM2kTatRbQ) · [jury demo](https://coblyn.xyz/?demo) (every room, the next halving and the season end, nothing signed) · [season page on Onyx](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2) · [design notes](docs/design.md) · every release and on-chain milestone in [`CHANGELOG.md`](CHANGELOG.md). |
+
+**Why Gno.** The rules are Gno code that anyone can read on chain, and the realm runs them itself: a Collect replays
+each move at block time, so a score is a result the chain computed, not a number a client reported. The economy is a
+pure package that other realms can import, the season results are open through read functions, and `Render` makes the
+realm its own season page with no server of ours in between.
 
 ## The game
 
@@ -57,6 +71,7 @@ fixed score thresholds that no other account or admin can change. Each Collect i
 | Package `p/…/coblyn/miner/v2` | 1399270 | `0nn0DMCaOSptUuDAUPjRC5/91wJSbI5FnqIc68zcHmw=` |
 | Realm `r/…/coblyn/miner/v2` | 1399274 | `0LMLFza/91YmaE/6TijMtEIXmV9BfhW9arRxCYB11cY=` |
 | `Start` of the Alpha Season | 1549860 | `2/cAyhj8O2y2z6I64GsfLZ2noTCE9R69bSyUo3mdbUw=` |
+| Example realm `r/…/coblyn/tavern` | 1717125 | `Ofk3WuHaW7P9WR05SFpJd4MEv4msR7JTp/VbTW2m4HU=` |
 
 Deployer and admin: `g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06`.
 
@@ -70,28 +85,45 @@ node tools/verify-player.mjs g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap
 The script reads a player's transactions from the Onyx indexer, replays them with `web/miner/economy.js` and compares
 every value with the realm's state. Read-only, Node 20+, no packages; CI runs its `--self-test` on every push.
 
-### Gas and tests
+### What has been checked
 
-`Join` costs 15.5M gas; a `Collect` after a day of play with 80 cards, 39.1M. The worst case (500 moves) is a file
-test, so any gas change shows up in review.
+- **Replay and season rules:** 105 unit tests and 11 gas file tests. They cover every skip rule at its
+  exact edge (last Collect, `MaxBackdate`, out of order, season end), `MaxAhead` clamping, the 500-move, 20,000-byte
+  and 2,000-card limits (one under passes, one over aborts the whole Collect and changes nothing), rollover, and seeded
+  random logs replayed both through `Collect` and directly on the package, with identical results.
+- **Two economies, one result:** 413 golden vectors, generated from `economy.js` and checked by the Gno package; CI
+  fails if they drift.
+- **Gas:** `Join` costs 15.5M gas; a `Collect` after a day of play with 80 cards, 39.1M. The worst case (500 moves) is
+  a file test, so any gas change shows up in review.
+- **Fuzzing:** the move parser and the state codec took 10.5 million generated inputs; realm v2 carries the fixes,
+  under tests such as `TestClonesTakeNoBadge` and `TestRankTies`.
+- **Security review:** several passes by different models, most recently Claude Mythos 5.2 (Anthropic's security
+  model, available through its Cyber Verification Program) on 3 Dec 2026, with no critical or high issues found.
+- **Live state:** `tools/verify-player.mjs` replays a player's on-chain history and compares every value with the realm;
+  CI runs its `--self-test` on every push.
 
 ```bash
 node tools/miner-vectors.mjs && git diff --exit-code realms/   # JS and Gno economies must match
-bash tools/ci-gno-test.sh <path-to-gno-source>                 # 46 unit tests + 11 gas file tests
+bash tools/ci-gno-test.sh <path-to-gno-source>                 # every Gno test, against a gno source tree
 ```
-
-### Security review
-
-Reviewed in several security passes by different models, most recently Claude Mythos 5.2 (Anthropic's security model,
-available through its Cyber Verification Program) on 3 Dec 2026: no critical or high issues found. Earlier passes
-fuzzed the move parser and state codec with 10.5 million inputs; realm v2 carries their fixes, under tests such as
-`TestClonesTakeNoBadge` and `TestRankTies`.
 
 ### Build on it
 
 Read functions `State`, `PlayerSeason`, `SeasonResult`, `Season` and `Render`; events `Join`, `Collect` (with
 `applied`, `skipped`, `projection`), `SeasonStart`, `SeasonEnd`, `SeasonFinal`. The economy package is pure and can
 be imported.
+
+**Example: [Coblyn Tavern](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/tavern)** ([`realms/r/tavern`](realms/r/tavern),
+live on Onyx) imports the season realm, reads `PlayerSeason` and gives every badge a tavern title, from Mug Washer
+(Copper) to Tavern Legend (Diamond). Badge holders sign its wall with `Sign`. It writes nothing to Coblyn and keeps no
+copy of its data, so every title is read live. Look up any player at
+[`…/coblyn/tavern:<address>`](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/tavern:g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap).
+
+```go
+import miner "gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2"
+
+js := miner.PlayerSeason(addr) // {"season":1,"projection":138074,"badge":"Copper","final":false,…}
+```
 
 ## For players
 
@@ -105,12 +137,17 @@ Badges come from a deterministic SVG generator (`art/badges/`); Alpha Season bad
 
 ![A Diamond badge card from the Alpha Season with the gold alpha seal](docs/img/badge-alpha.jpg)
 
-## Try it on chain
+## Your first Collect in 90 seconds
 
-1. Install [Adena](https://adena.app) and switch it to Onyx (`onyx-1`).
-2. Get test GNOT at <https://faucet.gno.land> (Join needs about 0.6 GNOT, mostly a storage deposit).
+Steps 1 and 2 set up a wallet once. From step 3, the first on-chain Collect takes about a minute and a half:
+
+1. Install [Adena](https://adena.app), create a wallet and switch it to Onyx (`onyx-1`).
+2. Get free test GNOT at <https://faucet.gno.land> (Join needs about 0.6 GNOT, mostly a storage deposit).
 3. Open <https://coblyn.xyz>, press **Guest ▾ → Play on Gno.land → Connect Adena** and sign `Join`.
-4. Buy a card, press **Collect** and sign. Your score and place show in the profile and on the season page.
+4. Buy a card in the Market, press **Collect** and sign. The realm replays your move; your score, place and badge
+   show in the profile, on the [season page](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2) and in the
+   [tavern](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/tavern).
+5. Check it yourself: `node tools/verify-player.mjs <your address>`.
 
 Run locally: `python3 tools/devserver.py 5181 web`, then open <http://localhost:5181/miner/>.
 
@@ -124,6 +161,7 @@ Run locally: `python3 tools/devserver.py 5181 web`, then open <http://localhost:
 | 25 Nov 2026 | Realm v2 on Onyx (block 1399270) |
 | 2 Dec 2026 | Jury demo, player verifier; repository public |
 | 3 Dec 2026 | **Alpha Season live** (`Start` at block 1549860) |
+| 8 Dec 2026 | Coblyn Tavern, an example realm built on the season results (block 1717125) |
 
 ## Roadmap
 
@@ -135,6 +173,7 @@ Mainnet with a new season every 28 days · multisig admin · anti-bot rules for 
 |---|---|
 | `web/miner/` | The game: `economy.js` (rules), `scene.js` / `models.js` / `gnome.js` (3D), `app.js`, `chain.js` |
 | `realms/p/miner/v2`, `realms/r/miner/v2` | Gno package and realm, unit and gas tests |
+| `realms/r/tavern` | Example realm built on the season results |
 | `tools/` | Simulation, golden vectors, player verifier, site build, Gno test runner |
 | `art/`, `docs/` | Badge generator, brand kit, [design notes](docs/design.md), README images |
 

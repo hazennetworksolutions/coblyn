@@ -13,12 +13,26 @@ any Onyx RPC (`tx` by hash), with the deployer `g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w3
 | 27 Nov 2026 | Rehearsal season started on the rehearsal realm v2 (`Start`): Join and Collect tested with a real wallet | 1449937 · `QKLSEwuoHpXtSoCxafWXVgaaWZ3qDAt0mJE3rWvBZww=` |
 | 1 Dec 2026 | `Start` of the Alpha Season scheduled on the main realm, for 3 Dec 15:00 UTC | 1549860 · `2/cAyhj8O2y2z6I64GsfLZ2noTCE9R69bSyUo3mdbUw=` |
 | 3 Dec 2026 | The Alpha Season opens on the main realm at 15:00 UTC, as scheduled by the `Start` above | (no transaction: the season clock) |
+| 8 Dec 2026 | Example realm Coblyn Tavern (`r/…/coblyn/tavern`), built on the season results | 1717125 · `Ofk3WuHaW7P9WR05SFpJd4MEv4msR7JTp/VbTW2m4HU=` |
 | live | The version the site is running | <https://testnet.coblyn.xyz/VERSION> |
 
 Two dates split the list: the Gnome Tavern hackathon opened on **23 Nov 2026**, and this repository became public on
 GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
+
+### 8 Dec 2026 (repository and chain, no site release)
+
+#### Added
+- Coblyn Tavern (`realms/r/tavern`), an example realm built on Coblyn, live on Onyx. It imports the season realm,
+  reads `PlayerSeason` and gives every badge a tavern title; badge holders sign its wall with `Sign`. It writes nothing
+  to Coblyn and keeps no copy of its data. CI lints and tests it with the other Gno packages.
+- 59 new Gno tests (46 → 105 unit tests, plus the 11 gas file tests): every replay skip rule at its exact edge,
+  `MaxAhead` clamping, the log limits at one under and one over, all-or-nothing aborts, rollover, seeded random logs
+  checked against the package, codec round trips, settle and claim properties, and ladder counters. New files only:
+  the deployed package and realm are unchanged.
+- README: a "For judges" table with the evidence for each criterion, a short "Why Gno", a "What has been checked"
+  list, the Tavern under "Build on it" and a step-by-step first Collect.
 
 ### 0.6.64 — 6 Dec 2026
 
