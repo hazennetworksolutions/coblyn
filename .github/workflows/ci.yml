@@ -52,5 +52,5 @@ jobs:
         with:
           go-version-file: gno-src/go.mod
           cache-dependency-path: gno-src/go.sum
-      - name: Gno lint + test (miner package, miner realm)
+      - name: Gno lint + test (miner package, miner realm, tavern example)
         run: bash tools/ci-gno-test.sh gno-src
