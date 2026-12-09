@@ -3,6 +3,7 @@ name: CI
 # Runs on every push to main and on pull requests, and before every deploy (deploy.yml calls it).
 # - JS: syntax, economy simulation, golden vectors in sync with economy.js, site build, badge art check.
 # - Gno: the economy package and the realms, against gno v1.8.0 (the version Onyx runs).
+# - Mutants: tools/mutants.mjs breaks one rule at a time; the Gno tests must catch every one.
 on:
   push:
     branches: [main]
@@ -54,3 +55,22 @@ jobs:
           cache-dependency-path: gno-src/go.sum
       - name: Gno lint + test (miner package, miner realm, tavern example)
         run: bash tools/ci-gno-test.sh gno-src
+
+  mutants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: gnolang/gno
+          ref: v1.8.0
+          path: gno-src
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: gno-src/go.mod
+          cache-dependency-path: gno-src/go.sum
+      - name: Build gno
+        run: cd gno-src && go build -o build/gno ./gnovm/cmd/gno
+      - name: Mutation testing (every mutant must be killed)
+        run: node tools/mutants.mjs gno-src
