@@ -912,8 +912,8 @@ function badgeList() {
   const out = [];
   const me = chain.addr && ui.chainMe && ui.chainMe.season === (st.season || 1) ? ui.chainMe : null;
   const cur = me ? me.badge || null : E.badgeOf(st.value || 0)?.name ?? null;
-  out.push({ key: 'cur', season: st.season || 1, tier: cur, value: me ? me.projection : st.value || 0, room: st.room, winter: winterOf(seasonEvent()), current: true, ranked: !!me });
-  (st.history || []).forEach((h, i) => out.push({ key: String(i), season: h.season, tier: h.badge, value: h.value, room: h.room, winter: winterOf(h.event), ranked: !!chain.addr }));
+  out.push({ key: 'cur', season: st.season || 1, tier: cur, value: me ? me.projection : st.value || 0, room: st.room, winter: winterOf(seasonEvent()), current: true });
+  (st.history || []).forEach((h, i) => out.push({ key: String(i), season: h.season, tier: h.badge, value: h.value, room: h.room, winter: winterOf(h.event) }));
   return [out[0], ...out.slice(1).reverse()];
 }
 function achievementSection() {
@@ -1574,10 +1574,18 @@ function demoJump(at, what) {
 function renderDemoBar() {
   const bar = $('demoBar');
   if (!bar) return;
+  // On a phone the bar starts folded to one line so the scene stays in view.
+  if (ui.demoOpen === undefined) ui.demoOpen = !matchMedia('(max-width: 760px)').matches;
+  bar.classList.toggle('folded', !ui.demoOpen);
+  const toggle = `<button class="ghost small demo-toggle" data-jump="toggle" aria-expanded="${ui.demoOpen}">${ui.demoOpen ? 'Hide' : 'Controls ▴'}</button>`;
+  if (!ui.demoOpen) {
+    bar.innerHTML = `<span class="demo-tag">DEMO</span><span class="demo-note">nothing is saved or sent on-chain</span>${toggle}`;
+    return;
+  }
   bar.innerHTML = `<span class="demo-tag">DEMO</span><span class="demo-note">nothing is saved or sent on-chain</span>
     <span class="demo-rooms">${E.ROOMS.map((r, i) => `<button class="ghost small" data-room="${i}" aria-pressed="${st.room === i}" title="${r.name}, filled with rigs">${r.name.replace(' Farm', '')}</button>`).join('')}</span>
     <button class="ghost small" data-jump="halving">Next halving</button><button class="ghost small" data-jump="end">Season end</button>
-    <button class="ghost small" data-jump="fast" aria-pressed="${speed > 1}">Time ×600</button><a class="demo-exit" href="./">Exit demo</a>`;
+    <button class="ghost small" data-jump="fast" aria-pressed="${speed > 1}">Time ×600</button><a class="demo-exit" href="./">Exit demo</a>${matchMedia('(max-width: 760px)').matches ? toggle : ''}`;
 }
 if (JURY) {
   const bar = document.createElement('div');
@@ -1591,6 +1599,10 @@ if (JURY) {
   bar.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.dataset.jump === 'toggle') {
+      ui.demoOpen = !ui.demoOpen;
+      return renderDemoBar();
+    }
     if (b.dataset.room) return demoSetRoom(Number(b.dataset.room));
     const t = now();
     if (b.dataset.jump === 'halving') {

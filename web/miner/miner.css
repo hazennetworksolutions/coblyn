@@ -426,4 +426,5 @@ table.lb tr.me td { color: var(--accent); font-weight: 600; }
 .demo-exit { color: var(--text-2); font-size: 12px; margin-left: 4px; }
 .demo-exit:hover { color: var(--text); }
 @media (max-width: 1100px) { .demo-bar { top: auto; bottom: 46px; } }
+@media (max-width: 760px) { .demo-bar { bottom: 52px; } .demo-bar.folded { bottom: 8px; left: 8px; transform: none; max-width: calc(100% - 96px); flex-wrap: nowrap; padding: 4px 6px; } .demo-bar.folded .demo-note { font-size: 11px; line-height: 1.2; } .demo-toggle { white-space: nowrap; } }
 body.demo #goal { display: none; }

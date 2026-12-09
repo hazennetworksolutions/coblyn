@@ -212,8 +212,8 @@ A "hardening round" with Hazen's approval. Everything outside this list waits fo
 - `r/…/coblyn/miner/v2`:
   - `Start`, `Join`, `Collect(log)`;
   - shared 28-day seasons;
-  - season rollover and badge history (fixed thresholds + Sapphire/Diamond by ranking once finalized);
-  - `FinalizeSeason`;
+  - season rollover and badge history (v1: fixed thresholds + Sapphire/Diamond by ranking once finalized; v2: every badge a fixed threshold);
+  - `FinalizeSeason` (v1 only);
   - `Render` (season, season pages, player page).
 - Client:
   - Adena connection and Join;
@@ -248,6 +248,19 @@ A "hardening round" with Hazen's approval. Everything outside this list waits fo
 - No release starts before CI passes.
 - If `economy.js` changes, the Gno package is updated in the same commit.
 - Code that goes on chain cannot be changed. Every realm change is tried first on the test server and in CI, then on Onyx.
+
+### Errata: comments in the deployed realm v2 (9 Dec 2026)
+
+The live realm `r/…/coblyn/miner/v2` cannot be edited, so two comments in it still describe realm v1:
+
+- `realms/r/miner/v2/miner.gno`, package comment: "Sapphire and Diamond by rank within the season". In v2 every
+  badge, Sapphire and Diamond included, is a fixed score threshold (`eco.Badges`, `eco.RankBadge`), as
+  `realms/p/miner/v2/ladder.gno` and `realms/r/miner/v2/season.gno` state.
+- `realms/r/miner/v2/miner.gno`, `RulesVersion`: "rank badges at the season end". Read it as "badges at the season
+  end". `RankBadge`, `Cuts` and `diamondCutoff` keep their v1 names; in v2 they return the fixed thresholds and the
+  counts at or above them.
+
+The code is correct; only the comments are older. Realm v3 updates them.
 
 ### Sapphire and Diamond by ranking on chain (2026-11-16; replaced by fixed thresholds in realm v2, 2026-11-25)
 
