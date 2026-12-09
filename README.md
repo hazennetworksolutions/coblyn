@@ -17,7 +17,7 @@
 |---|---|
 | **Alpha Season** | **Live** on the Onyx testnet, 3 Dec 15:00 UTC → 31 Dec 15:00 UTC · realm [`r/g1jz6j9…/coblyn/miner/v2`](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2) |
 | Jury demo | <https://coblyn.xyz/?demo>: a full farm in any room, jumps to the next halving and the season end; nothing saved or signed |
-| Tests | 120 Gno tests: 105 unit tests and 11 gas file tests for the game, 4 for the Tavern example; 413 golden vectors shared by the JS and Gno economies; CI against gno v1.8.0 |
+| Tests | 128 Gno tests: 107 unit tests, 11 gas file tests and 6 rejection file tests for the game, 4 for the Tavern example; 35/35 mutants killed; 413 golden vectors shared by the JS and Gno economies; CI against gno v1.8.0 |
 | Code | Gno 2,543 lines (package) + 1,275 (realm). Client: plain ES modules and three.js, no build step |
 | Releases | 76 since 14 Nov 2026, dated in [`CHANGELOG.md`](CHANGELOG.md); on-chain milestones listed there by block and tx hash |
 
@@ -25,7 +25,7 @@
 
 | Criterion | What you can check, and where |
 |---|---|
-| **Technical** | The realm replays every logged move at block time with a one-to-one Gno port of the game's economy ([`realms/p/miner/v2`](realms/p/miner/v2)); 413 golden vectors check the JavaScript and Gno economies against each other: of 12,513 compared numbers, 91.3% match bit for bit and the largest difference is 1.1e-14 (the test allows 1e-9 relative). 120 Gno tests run in CI on every push, against gno v1.8.0 (the version Onyx runs). `node tools/verify-player.mjs g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap` replays a live player's 37 transactions and reports `MATCH: 222 compared values agree, all bit-exact` (8 Dec 2026). |
+| **Technical** | The realm replays every logged move at block time with a one-to-one Gno port of the game's economy ([`realms/p/miner/v2`](realms/p/miner/v2)); 413 golden vectors check the JavaScript and Gno economies against each other: of 12,513 compared numbers, 91.3% match bit for bit and the largest difference is 1.1e-14 (the test allows 1e-9 relative). 128 Gno tests and 35/35 mutants killed run in CI on every push, against gno v1.8.0 (the version Onyx runs). `node tools/verify-player.mjs g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap` replays a live player's 37 transactions and reports `MATCH: 222 compared values agree, all bit-exact` (8 Dec 2026). |
 | **User appeal** | [Play now](https://coblyn.xyz/): free, no wallet, a farm in seconds. Six rooms, 16 card models, daily events and offers, tasks with streaks, 27 achievements, a season leaderboard and share cards; a phone layout and three graphics levels. |
 | **Creativity** | A score the chain computes: the browser plays instantly, the realm re-runs the moves and keeps the result. Badges are fixed thresholds that no admin or other account can change, and other realms build on the results: [Coblyn Tavern](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/tavern) gives every badge holder a title, read live from the season realm. |
 | **Docs & demo** | [2-minute video](https://youtu.be/2sM2kTatRbQ) · [jury demo](https://coblyn.xyz/?demo) (every room, the next halving and the season end, nothing signed) · [season page on Onyx](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2) · [design notes](docs/design.md) · every release and on-chain milestone in [`CHANGELOG.md`](CHANGELOG.md). |
@@ -104,24 +104,42 @@ every value with the realm's state. Read-only, Node 20+, no packages; CI runs it
 
 ### What has been checked
 
-- **Replay and season rules:** 105 unit tests and 11 gas file tests. They cover every skip rule at its
-  exact edge (last Collect, `MaxBackdate`, out of order, season end), `MaxAhead` clamping, the 500-move, 20,000-byte
-  and 2,000-card limits (one under passes, one over aborts the whole Collect and changes nothing), rollover, and seeded
-  random logs replayed both through `Collect` and directly on the package, with identical results.
-- **Two economies, one result:** 413 golden vectors, generated from `economy.js` and checked by the Gno package: 12,513
-  numbers, 91.3% bit for bit, the rest within 1.1e-14 (the test allows 1e-9 relative). CI fails if they drift.
-- **Gas:** `Join` costs 15.5M gas; a `Collect` after a day of play with 80 cards, 39.1M. The worst case (500 moves) is
-  a file test, so any gas change shows up in review.
+- **Mutation testing:** 35 of 35 mutants killed. `tools/mutants.mjs` breaks one rule at a time in a copy of the code
+  (`MaxAhead`, `MaxBackdate`, out-of-order and stale moves, the season-end cut, the 500-move, 20,000-byte and card-id
+  limits, badge thresholds, the ladder counts, the monitoring window) and checks that the tests catch it. CI runs it on
+  every push.
 - **Fuzzing:** the move parser and the state codec took 10.5 million generated inputs; realm v2 carries the fixes,
   under tests such as `TestClonesTakeNoBadge` and `TestRankTies`.
-- **Security review:** several passes by different models, most recently Claude Mythos 5.2 (Anthropic's security
-  model, available through its Cyber Verification Program) on 3 Dec 2026, with no critical or high issues found.
+- **Two economies, one result:** 413 golden vectors, generated from `economy.js` and checked by the Gno package: 12,513
+  numbers, 91.3% bit for bit, the rest within 1.1e-14 (the test allows 1e-9 relative). CI fails if they drift.
+- **Replay and season rules:** 107 unit tests. They cover every skip rule at its exact edge (last Collect,
+  `MaxBackdate`, out of order, season end), `MaxAhead` clamping, the 500-move, 20,000-byte and 2,000-card limits (one
+  under passes, one over aborts the whole Collect and changes nothing), rollover, and seeded random logs replayed both
+  through `Collect` and directly on the package, with identical results.
+- **Gas:** 11 gas file tests. `Join` costs 15.5M gas; a `Collect` after a day of play with 80 cards, 39.1M. The worst
+  case (500 moves) is a file test, so any gas change shows up in review.
 - **Live state:** `tools/verify-player.mjs` replays a player's on-chain history and compares every value with the realm;
   CI runs its `--self-test` on every push.
+- **Security review:** several passes by different models, most recently Claude Mythos 5.2 (Anthropic's security
+  model, available through its Cyber Verification Program) on 3 Dec 2026, with no critical or high issues found.
+
+### What the chain rejects
+
+Every rejection below is a file test that CI runs on every push, with the exact error or report it expects.
+
+| Attempt | What happens | Test |
+|---|---|---|
+| Another realm changes a badge threshold | The VM refuses: `cannot directly modify readonly tainted object` | [`zr_badge`](realms/r/miner/v2/zr_badge_filetest.gno) |
+| A realm calls `Collect` for a player | `collect directly from a wallet` | [`zr_proxy`](realms/r/miner/v2/zr_proxy_filetest.gno) |
+| One player's log names another player's card | It acts on the signer's own farm only; the other farm is unchanged | [`zr_other`](realms/r/miner/v2/zr_other_filetest.gno) |
+| A move dated more than 2 minutes ahead | The whole Collect aborts: `timestamp is in the future` | [`zr_future`](realms/r/miner/v2/zr_future_filetest.gno) |
+| A log of 501 moves | The whole Collect aborts: `at most 500 actions` | [`zr_toolong`](realms/r/miner/v2/zr_toolong_filetest.gno) |
+| A card that does not exist, a move before the last Collect, a move the wallet cannot pay, a move out of order | Each line is skipped and reported; the Collect goes through | [`zr_skipped`](realms/r/miner/v2/zr_skipped_filetest.gno) |
 
 ```bash
 node tools/miner-vectors.mjs && git diff --exit-code realms/   # JS and Gno economies must match
-bash tools/ci-gno-test.sh <path-to-gno-source>                 # every Gno test, against a gno source tree
+bash tools/ci-gno-test.sh <path-to-gno-source>                 # every Gno test and file test above
+node tools/mutants.mjs <path-to-gno-source>                    # every mutant must be killed
 ```
 
 ### Build on it

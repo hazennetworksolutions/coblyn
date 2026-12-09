@@ -21,6 +21,31 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.66 — 9 Dec 2026
+
+#### Added
+- Mutation testing: `tools/mutants.mjs` breaks one replay, limit, season or badge rule at a time in a copy of the Gno
+  code and checks that the tests catch it (35 of 35 killed). CI runs it on every push, in its own job.
+- Two unit tests the first mutation run asked for, which it showed were missing: a card id range one below its start
+  (`5-4`) and an rgb flag of 2 in a rig swap must abort the Collect. 107 unit tests now.
+- Six file tests of what the chain rejects (`realms/r/miner/v2/zr_*_filetest.gno`): another realm editing a badge
+  threshold (refused by the VM), a realm calling `Collect`, one player's log against another player's farm, a move
+  dated in the future, a log over 500 moves, and lines that are skipped and reported. New files only: the deployed
+  package and realm are unchanged.
+- README: "What the realm guarantees" with the admin role in full and what comes next for the realm, "What the chain
+  rejects", and mutation testing at the top of "What has been checked".
+
+#### Changed
+- Jury demo on phones: the demo bar opens folded to one line at the bottom left, so the scene stays in view;
+  "Controls" opens it and "Hide" folds it again.
+- README: the golden vectors are described as measured (12,513 numbers, 91.3% bit for bit, the rest within 1.1e-14)
+  instead of "bit-identical".
+- `docs/design.md`: an errata note for two comments in the deployed realm v2 that still describe the v1 rank badges.
+
+#### Fixed
+- Share cards of an on-chain Sapphire or Diamond badge no longer print a "TOP 2%" rank line: since realm v2 every
+  badge is a fixed threshold.
+
 ### 0.6.65 — 8 Dec 2026
 
 #### Changed
