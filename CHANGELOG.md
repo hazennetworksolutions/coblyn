@@ -21,6 +21,13 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 10 Dec 2026 (README only, no site release)
+
+#### Changed
+- README checked against the hackathon submission text: the player verifier example is today's run (40 transactions,
+  306 values, all bit-exact), 79 releases, the badge image sizes and SVG checks, soulbound badge NFTs through Sinopia
+  on the roadmap, and 9–10 Dec in the timeline. Every link answered 200.
+
 ### 0.6.67 — 10 Dec 2026
 
 #### Fixed

@@ -19,13 +19,13 @@
 | Jury demo | <https://coblyn.xyz/?demo>: a full farm in any room, jumps to the next halving and the season end; nothing saved or signed |
 | Tests | 128 Gno tests: 107 unit tests, 11 gas file tests and 6 rejection file tests for the game, 4 for the Tavern example; 35/35 mutants killed; 413 golden vectors shared by the JS and Gno economies; CI against gno v1.8.0 |
 | Code | Gno 2,543 lines (package) + 1,275 (realm). Client: plain ES modules and three.js, no build step |
-| Releases | 76 since 14 Nov 2026, dated in [`CHANGELOG.md`](CHANGELOG.md); on-chain milestones listed there by block and tx hash |
+| Releases | 79 since 14 Nov 2026, dated in [`CHANGELOG.md`](CHANGELOG.md); on-chain milestones listed there by block and tx hash |
 
 ## For judges: evidence per criterion
 
 | Criterion | What you can check, and where |
 |---|---|
-| **Technical** | The realm replays every logged move at block time with a one-to-one Gno port of the game's economy ([`realms/p/miner/v2`](realms/p/miner/v2)); 413 golden vectors check the JavaScript and Gno economies against each other: of 12,513 compared numbers, 91.3% match bit for bit and the largest difference is 1.1e-14 (the test allows 1e-9 relative). 128 Gno tests and 35/35 mutants killed run in CI on every push, against gno v1.8.0 (the version Onyx runs). `node tools/verify-player.mjs g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap` replays a live player's 37 transactions and reports `MATCH: 222 compared values agree, all bit-exact` (8 Dec 2026). |
+| **Technical** | The realm replays every logged move at block time with a one-to-one Gno port of the game's economy ([`realms/p/miner/v2`](realms/p/miner/v2)); 413 golden vectors check the JavaScript and Gno economies against each other: of 12,513 compared numbers, 91.3% match bit for bit and the largest difference is 1.1e-14 (the test allows 1e-9 relative). 128 Gno tests and 35/35 mutants killed run in CI on every push, against gno v1.8.0 (the version Onyx runs). `node tools/verify-player.mjs g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap` replays a live player's 40 transactions and reports `MATCH: 306 compared values agree, all bit-exact` (10 Dec 2026). |
 | **User appeal** | [Play now](https://coblyn.xyz/): free, no wallet, a farm in seconds. Six rooms, 16 card models, daily events and offers, tasks with streaks, 27 achievements, a season leaderboard and share cards; a phone layout and three graphics levels. |
 | **Creativity** | A score the chain computes: the browser plays instantly, the realm re-runs the moves and keeps the result. Badges are fixed thresholds that no admin or other account can change, and other realms build on the results: [Coblyn Tavern](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/tavern) gives every badge holder a title, read live from the season realm. |
 | **Docs & demo** | [2-minute video](https://youtu.be/2sM2kTatRbQ) · [jury demo](https://coblyn.xyz/?demo) (every room, the next halving and the season end, nothing signed) · [season page on Onyx](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2) · [design notes](docs/design.md) · every release and on-chain milestone in [`CHANGELOG.md`](CHANGELOG.md). |
@@ -96,7 +96,7 @@ that can carry a long backlog in parts.
 
 ```bash
 node tools/verify-player.mjs g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap
-# MATCH: 52 compared values agree, all bit-exact.
+# MATCH: 306 compared values agree, all bit-exact.   (10 Dec 2026; the count grows with the player's history)
 ```
 
 The script reads a player's transactions from the Onyx indexer, replays them with `web/miner/economy.js` and compares
@@ -168,7 +168,9 @@ layout keep it running on ordinary devices.
 
 ![An Arctic Hall full of rigs, the market on the right](docs/img/screenshot-arctic.jpg)
 
-Badges come from a deterministic SVG generator (`art/badges/`); Alpha Season badges carry a gold α seal.
+Badges come from a deterministic SVG generator (`art/badges/`): no randomness, no clock. The images meant for minting
+are 1.8–8.7 KB and pass the on-chain SVG safety rules of Sinopia (`node art/badges/check.mjs`). Alpha Season badges
+carry a gold α seal.
 
 ![A Diamond badge card from the Alpha Season with the gold alpha seal](docs/img/badge-alpha.jpg)
 
@@ -197,10 +199,13 @@ Run locally: `python3 tools/devserver.py 5181 web`, then open <http://localhost:
 | 2 Dec 2026 | Jury demo, player verifier; repository public |
 | 3 Dec 2026 | **Alpha Season live** (`Start` at block 1549860) |
 | 8 Dec 2026 | Coblyn Tavern, an example realm built on the season results (block 1717125) |
+| 9–10 Dec 2026 | Mutation testing (35/35 mutants killed) and file tests of what the chain rejects |
 
 ## Roadmap
 
-Mainnet with a new season every 28 days · multisig admin · anti-bot rules for mainnet · more rooms and card series.
+Mainnet with a new season every 28 days · season badges minted as soulbound NFTs through Sinopia, our generative-art
+platform on Gno.land, which already supports non-transferable collections · multisig admin · anti-bot rules for
+mainnet · more rooms and card series.
 
 ## Repository
 
