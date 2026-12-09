@@ -21,6 +21,13 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.67 — 10 Dec 2026
+
+#### Fixed
+- 0.6.66 was tagged but not deployed: CI stopped it because the generated `web/miner/badges.js` had been edited
+  instead of its source `art/badges/badges.mjs`. The comment change is now made in the source and the file rebuilt;
+  0.6.67 ships everything listed under 0.6.66.
+
 ### 0.6.66 — 9 Dec 2026
 
 #### Added

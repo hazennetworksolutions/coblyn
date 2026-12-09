@@ -806,9 +806,9 @@ const CARD_BG = {
 };
 export const CARD_PALETTES = CARD_BG;
 
-// Rank badges: on chain, Sapphire and Diamond are given by season rank when the season is
-// finalized (Diamond the top 2% of ranked players, Sapphire up to the top 5%). The card only
-// says so when the caller passes ranked: true (guest play uses fixed thresholds: no rank line).
+// Rank line: realm v1 gave Sapphire and Diamond by season rank (Diamond the top 2%, Sapphire up
+// to the top 5%). Since realm v2 every badge, Sapphire and Diamond included, is a fixed threshold,
+// so the game never passes ranked: true; the option stays for the art tools' sample sheets.
 export const RANK_LINE = { Sapphire: 'TOP 2-5%', Diamond: 'TOP 2%' };
 
 const SNOW = 'M22 12V32M13.3 17L30.7 27M13.3 27L30.7 17';
