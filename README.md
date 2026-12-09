@@ -25,7 +25,7 @@
 
 | Criterion | What you can check, and where |
 |---|---|
-| **Technical** | The realm replays every logged move at block time with a one-to-one Gno port of the game's economy ([`realms/p/miner/v2`](realms/p/miner/v2)); 413 golden vectors keep the JavaScript and Gno economies bit-identical. 120 Gno tests run in CI on every push, against gno v1.8.0 (the version Onyx runs). `node tools/verify-player.mjs g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap` replays a live player's 37 transactions and reports `MATCH: 222 compared values agree, all bit-exact` (8 Dec 2026). |
+| **Technical** | The realm replays every logged move at block time with a one-to-one Gno port of the game's economy ([`realms/p/miner/v2`](realms/p/miner/v2)); 413 golden vectors check the JavaScript and Gno economies against each other: of 12,513 compared numbers, 91.3% match bit for bit and the largest difference is 1.1e-14 (the test allows 1e-9 relative). 120 Gno tests run in CI on every push, against gno v1.8.0 (the version Onyx runs). `node tools/verify-player.mjs g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap` replays a live player's 37 transactions and reports `MATCH: 222 compared values agree, all bit-exact` (8 Dec 2026). |
 | **User appeal** | [Play now](https://coblyn.xyz/): free, no wallet, a farm in seconds. Six rooms, 16 card models, daily events and offers, tasks with streaks, 27 achievements, a season leaderboard and share cards; a phone layout and three graphics levels. |
 | **Creativity** | A score the chain computes: the browser plays instantly, the realm re-runs the moves and keeps the result. Badges are fixed thresholds that no admin or other account can change, and other realms build on the results: [Coblyn Tavern](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/tavern) gives every badge holder a title, read live from the season realm. |
 | **Docs & demo** | [2-minute video](https://youtu.be/2sM2kTatRbQ) · [jury demo](https://coblyn.xyz/?demo) (every room, the next halving and the season end, nothing signed) · [season page on Onyx](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2) · [design notes](docs/design.md) · every release and on-chain milestone in [`CHANGELOG.md`](CHANGELOG.md). |
@@ -49,8 +49,8 @@ and ends in a badge from Copper to Diamond.
 
 Moves are free and instant in the browser. **Collect** is one transaction: it sends the timestamped moves to the
 realm, which replays each one at block time with a one-to-one Gno port of the game's economy, skips what the rules
-refuse, and stores the farm, score, ladder place and badge. CI keeps the JavaScript and Gno economies identical with
-413 golden vectors.
+refuse, and stores the farm, score, ladder place and badge. CI checks the JavaScript and Gno economies against
+each other with 413 golden vectors, to within 1.1e-14.
 
 ```mermaid
 flowchart LR
@@ -61,10 +61,8 @@ flowchart LR
   S -->|State, PlayerSeason, Render| B
 ```
 
-What the realm guarantees: no move can fake a bigger farm (each is replayed, or skipped and reported in the `Collect`
-event); collecting happens only at block time; a move may be dated at most 2 minutes ahead (`MaxAhead`); badges are
-fixed score thresholds that no other account or admin can change. Each Collect is bounded: 500 moves, 20,000 bytes,
-2,000 card ids.
+Every move is replayed or skipped by rule, and every Collect is bounded: 500 moves, 20,000 bytes, 2,000 card ids.
+The full rules are below.
 
 | Deployed on Onyx | Block | Transaction hash |
 |---|---|---|
@@ -74,6 +72,25 @@ fixed score thresholds that no other account or admin can change. Each Collect i
 | Example realm `r/…/coblyn/tavern` | 1717125 | `Ofk3WuHaW7P9WR05SFpJd4MEv4msR7JTp/VbTW2m4HU=` |
 
 Deployer and admin: `g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06`.
+
+### What the realm guarantees
+
+- **Replayed, not reported.** No move can fake a bigger farm: each one is replayed at its timestamp, or skipped and
+  reported in the `Collect` event. The chain checks that every move is legal at the moment it is dated.
+- **Block time decides.** Collecting happens only in the Collect transaction, at block time; a move may be dated at
+  most 2 minutes ahead (`MaxAhead`) and at most 72 hours back (`MaxBackdate`).
+- **Fixed badges.** Every badge, Sapphire and Diamond included, is a fixed score threshold. No other account and no
+  admin can give or take one.
+- **A small admin role.** The admin can do three things: `Halt` (one way: Join and Collect stop, every stored result
+  stays readable and becomes final at the season end), `SetSuccessor` (names the realm that continues the game, shown
+  on the season page) and a two-step handover (`ProposeAdmin`, then `AcceptAdmin`). `Start` can only move season 1
+  before it begins. There is no reset and no admin function that edits parameters, farms, scores or badges.
+- **Bounded work.** Each Collect is bounded (500 moves, 20,000 bytes, 2,000 card ids) and a malformed log changes
+  nothing.
+
+**Next for the realm.** Mainnet brings anti-bot rules on top of the replay. Realm v3 adds Sapphire and Diamond
+counters that keep season reads cheap as seasons grow, settle steps that split at day and halving boundaries, and Collects
+that can carry a long backlog in parts.
 
 ### Verify a player yourself
 
@@ -91,8 +108,8 @@ every value with the realm's state. Read-only, Node 20+, no packages; CI runs it
   exact edge (last Collect, `MaxBackdate`, out of order, season end), `MaxAhead` clamping, the 500-move, 20,000-byte
   and 2,000-card limits (one under passes, one over aborts the whole Collect and changes nothing), rollover, and seeded
   random logs replayed both through `Collect` and directly on the package, with identical results.
-- **Two economies, one result:** 413 golden vectors, generated from `economy.js` and checked by the Gno package; CI
-  fails if they drift.
+- **Two economies, one result:** 413 golden vectors, generated from `economy.js` and checked by the Gno package: 12,513
+  numbers, 91.3% bit for bit, the rest within 1.1e-14 (the test allows 1e-9 relative). CI fails if they drift.
 - **Gas:** `Join` costs 15.5M gas; a `Collect` after a day of play with 80 cards, 39.1M. The worst case (500 moves) is
   a file test, so any gas change shows up in review.
 - **Fuzzing:** the move parser and the state codec took 10.5 million generated inputs; realm v2 carries the fixes,
