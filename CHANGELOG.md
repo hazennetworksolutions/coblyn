@@ -21,6 +21,15 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.68 — 11 Dec 2026
+
+#### Changed
+- Ready for Adena 1.24: the wallet now answers as soon as it shows a transaction's result, and on Onyx it sends
+  through its own RPC node. After `Join` the game now waits (up to 30 s) until the farm appears on the node it reads
+  from, as it already did after a Collect, instead of reading once and reporting "no farm yet". When the wallet
+  reports an error for a Collect that the player did not decline, the game looks for it on chain for a few blocks
+  before showing the error.
+
 ### 10 Dec 2026 (README only, no site release)
 
 #### Changed

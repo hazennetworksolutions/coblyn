@@ -5,7 +5,7 @@ import * as E from './economy.js?v=4';
 import { Scene } from './scene.js?v=11';
 import { sound } from './sound.js?v=5';
 
-import * as C from './chain.js?v=5';
+import * as C from './chain.js?v=6';
 import * as A from './achievements.js?v=4';
 import * as S from './social.js?v=4';
 import * as G from './goals.js?v=3';
@@ -1177,7 +1177,9 @@ async function linkChain() {
       ui.lowFunds = null;
       toast('Sign the Join transaction in Adena…', 4000);
       await C.join(addr); // the realm creates the farm at block time
-      fresh = await C.state(addr);
+      // Adena answers as soon as it shows the result and sends through its own RPC node; the node the game
+      // reads from can be a few blocks behind, so wait for the farm to appear.
+      fresh = await C.waitFor(() => C.state(addr));
       if (!fresh) throw new Error('Joined, but the realm returned no farm yet; try again in a moment');
     }
     chain = { addr, log: [] };
@@ -1214,14 +1216,10 @@ async function collectOnChain() {
   // Adena answers once the transaction is in a block on its own node; the RPC the game reads from can
   // still be a block behind, and reading the farm then would bring back the state from before this
   // Collect (the actions just sent would look undone). Wait until the realm shows this Collect.
-  const fresh = async () => {
-    for (let i = 0; i < 20; i++) {
-      const r = await C.state(chain.addr).catch(() => null);
-      if (r && (prevClaim === null || r.lastClaim > prevClaim)) return r;
-      await new Promise((ok) => setTimeout(ok, 1500));
-    }
-    return null;
-  };
+  const fresh = (tries) => C.waitFor(async () => {
+    const r = await C.state(chain.addr);
+    return r && (prevClaim === null || r.lastClaim > prevClaim) ? r : null;
+  }, tries);
   const done = async (skipped, before) => {
     $('claim').textContent = 'Confirming…';
     const remote = await fresh();
@@ -1261,9 +1259,10 @@ async function collectOnChain() {
     const res = await C.collect(chain.addr, send, E.installed(st).length);
     await done(C.skippedOf(res) + dropped, before);
   } catch (e) {
-    // The wallet may have sent it after all (or answered too late): the chain decides.
-    const remote = prevClaim !== null ? await C.state(chain.addr).catch(() => null) : null;
-    if (remote && remote.lastClaim > prevClaim) {
+    // The wallet may have sent it after all (or answered too late): the chain decides. A Collect the
+    // player declined is not looked for; otherwise give the network a few blocks to show it.
+    const remote = prevClaim !== null && !C.declined(e) ? await fresh(8) : null;
+    if (remote) {
       await done(0, null).catch(() => {});
     } else {
       toast(C.lowFunds(e) ? `Not enough GNOT for the network fee: get free test GNOT at ${C.FAUCET.replace('https://', '')}` : e.message || String(e), 5000);

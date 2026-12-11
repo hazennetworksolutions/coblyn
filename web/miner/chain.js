@@ -190,6 +190,20 @@ export async function leaderboard(n) {
 
 export const hasAdena = () => typeof window !== 'undefined' && !!window.adena;
 
+// The player declined in the wallet (nothing was sent).
+export const declined = (e) => /reject|denied|cancel/i.test(String(e?.message || e || ''));
+
+// Calls read() until it returns something (an error counts as nothing yet), at most `tries` times,
+// 1.5 s apart: the node the game reads from can be a few blocks behind the wallet's node.
+export async function waitFor(read, tries = 20) {
+  for (let i = 0; i < tries; i++) {
+    const r = await read().catch(() => null);
+    if (r) return r;
+    if (i + 1 < tries) await new Promise((ok) => setTimeout(ok, 1500));
+  }
+  return null;
+}
+
 export async function connect() {
   const a = window.adena;
   await a.AddEstablish('Coblyn');
