@@ -21,6 +21,29 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.69 — 11 Dec 2026
+
+#### Added
+- Gno.land mainnet (`gnoland-1`). The registered name `nym-coblyn000` (block 2214060) holds the mainnet namespace,
+  and the economy package, the season realm and the Tavern are on mainnet, waiting for the package approver:
+
+  | Package | Block | Transaction hash |
+  |---|---|---|
+  | `gno.land/p/nym-coblyn000/coblyn/miner/v2` | 2214129 | `L3RG8IfO49CuYYXts5OeNLqx4DoS6z3xPipZNy8reQE=` |
+  | `gno.land/r/nym-coblyn000/coblyn/miner/v2` | 2214137 | `OT5NiyhsX2LHuSKiQmQa+gq6+R/rgvKYyFXaWvWqc2M=` |
+  | `gno.land/r/nym-coblyn000/coblyn/tavern` | 2214141 | `9M2zneyJyW7yZhTJ+5qD/UW2/GQAoNrAbmQb/v00+0o=` |
+
+  `tools/mainnet-stage.sh` builds the mainnet copy from `realms/`: the same files as on Onyx, with the namespace as
+  the only change. On gno v1.8.1 every unit test, rejection file test and Tavern test passes on it; only the gas
+  numbers of the gas file tests differ, by the shorter path.
+- The game knows both chains: coblyn.xyz will play the mainnet season (from the day the realm is enabled), and
+  testnet.coblyn.xyz keeps the Onyx Alpha Season. Mainnet seasons are numbered from Season 1; GNOT for mainnet
+  comes from the player's own wallet (no faucet).
+- `tools/verify-player.mjs --network mainnet`.
+
+#### Changed
+- CSP `connect-src` also allows `rpc.gno.land` and `indexer.gno.land`.
+
 ### 0.6.68 — 11 Dec 2026
 
 #### Changed

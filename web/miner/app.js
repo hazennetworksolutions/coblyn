@@ -5,12 +5,14 @@ import * as E from './economy.js?v=4';
 import { Scene } from './scene.js?v=11';
 import { sound } from './sound.js?v=5';
 
-import * as C from './chain.js?v=6';
+import * as C from './chain.js?v=7';
 import * as A from './achievements.js?v=4';
 import * as S from './social.js?v=4';
 import * as G from './goals.js?v=3';
-// Season 1 is the Alpha Season (display only: on chain and in saves it is season 1).
-const seasonName = (n) => (Number(n) === 1 ? 'Alpha Season' : `Season ${n}`);
+// On Onyx, season 1 is the Alpha Season (display only: on chain and in saves it is season 1). Mainnet
+// seasons are numbered from Season 1.
+const alphaSeason = (n) => Number(n) === 1 && !C.MAINNET;
+const seasonName = (n) => (alphaSeason(n) ? 'Alpha Season' : `Season ${n}`);
 
 // a local rehearsal keeps its own save (the guest farm of the public game is never touched)
 const SAVE = C.LOCAL ? `coblyn:miner:v1:dev:${C.CHAIN.pkg}` : 'coblyn:miner:v1';
@@ -590,7 +592,7 @@ function hud() {
     const next = E.BADGES[E.BADGES.indexOf(b) + 1];
     const start = (b?.start ?? [1]).map((x) => E.card(x).name).join(' + ');
     sound.play(b ? 'badge' : 'event-bad');
-    const edition = [(st.season || 1) === 1 ? 'Alpha' : '', seasonEvent()].filter(Boolean).join(' · '); // the Alpha Season badge carries the alpha seal
+    const edition = [alphaSeason(st.season || 1) ? 'Alpha' : '', seasonEvent()].filter(Boolean).join(' · '); // the Alpha Season badge carries the alpha seal
     dialog(`${seasonName(st.season || 1)} is over`, `<p>Total value mined: <b>${fmt(st.value || 0)}</b> (${fmt(st.mined)} BLK). Facility: <b>${E.ROOMS[st.room].name}</b>.</p>
       <p>Badge: <b>${b ? b.name : 'none'}</b>${b && edition ? ` <span class="warn">· ${edition} edition, never minted again</span>` : ''}${next ? ` · next: ${next.name} at ${fmt(next.min)} (${fmt(next.min - (st.value || 0))} more)` : ''}.</p>
       <p>The next season starts with <b>${start}</b>. Cards and facility reset; your badge stays in your history.</p>`);
@@ -1111,7 +1113,7 @@ function chainSection() {
       <span class="buy"><a class="ghost small btn-link" href="${C.webUrl(chain.addr)}" target="_blank" rel="noopener">View on chain</a><button class="ghost small" id="chainOff">Unlink</button></span></div>`;
   }
   if (!ui.chainLive) {
-    return html + `<div class="item"><span class="meta">On-chain seasons are coming: the game's realm is waiting in the Onyx testnet package queue. Until then you play as a guest in this browser.</span></div>`;
+    return html + `<div class="item"><span class="meta">On-chain seasons are coming: the game's realm is waiting in the ${C.MAINNET ? 'Gno.land mainnet' : 'Onyx testnet'} package queue. Until then you play as a guest in this browser.</span></div>`;
   }
   if (!live.season) {
     // Deployed, but the first season has not started: Join would fail ("the first season has not started yet").
@@ -1119,10 +1121,12 @@ function chainSection() {
     return '';
   }
   const btn = C.hasAdena() ? '<button class="primary small" id="chainOn">Connect Adena</button>' : '<a class="ghost small btn-link" href="https://adena.app" target="_blank" rel="noopener">Get Adena</a>';
-  const faucet = `<a href="${C.FAUCET}" target="_blank" rel="noopener">${C.FAUCET.replace('https://', '')}</a>`;
+  const faucet = C.FAUCET ? `<a href="${C.FAUCET}" target="_blank" rel="noopener">${C.FAUCET.replace('https://', '')}</a>` : '';
+  const getGnot = faucet ? ` Get free test GNOT at ${faucet}, then connect again.` : ' Add GNOT to this wallet, then connect again.';
   const funds = ui.lowFunds !== null && ui.lowFunds !== undefined
-    ? `<br><b>Your wallet has ${+C.gnot(ui.lowFunds).toFixed(3)} GNOT.</b> Joining needs about ${C.gnot(C.JOIN_NEED)} GNOT (a storage deposit, refunded when your farm shrinks, and the network fee). Get free test GNOT at ${faucet}, then connect again.`
-    : `<br>Joining needs about ${C.gnot(C.JOIN_NEED)} GNOT of test tokens, free at ${faucet}.`;
+    ? `<br><b>Your wallet has ${+C.gnot(ui.lowFunds).toFixed(3)} GNOT.</b> Joining needs about ${C.gnot(C.JOIN_NEED)} GNOT (a storage deposit, refunded when your farm shrinks, and the network fee).${getGnot}`
+    : faucet ? `<br>Joining needs about ${C.gnot(C.JOIN_NEED)} GNOT of test tokens, free at ${faucet}.`
+      : `<br>Joining needs about ${C.gnot(C.JOIN_NEED)} GNOT: a storage deposit, refunded when your farm shrinks, and the network fee.`;
   return html + `<div class="item"><span class="name">Play on Gno.land</span>
     <span class="meta">Link your Adena wallet: each Collect is recorded on ${C.CHAIN.chainId}, season ${ui.chainLive.season ?? ''} is shared by every player and your badge is verified on chain. Your guest farm stays in this browser.${funds}</span>
     <span class="buy">${btn}</span></div>`;
@@ -1172,7 +1176,7 @@ async function linkChain() {
       if (bal !== null && bal < C.JOIN_NEED) {
         ui.lowFunds = bal;
         openChainSection();
-        return toast(`Joining needs about ${C.gnot(C.JOIN_NEED)} GNOT; your wallet has ${+C.gnot(bal).toFixed(3)}. Get free test GNOT at the faucet.`, 6000);
+        return toast(`Joining needs about ${C.gnot(C.JOIN_NEED)} GNOT; your wallet has ${+C.gnot(bal).toFixed(3)}. ${C.FAUCET ? 'Get free test GNOT at the faucet.' : 'Add GNOT to this wallet first.'}`, 6000);
       }
       ui.lowFunds = null;
       toast('Sign the Join transaction in Adena…', 4000);
@@ -1192,7 +1196,7 @@ async function linkChain() {
     renderAll();
     toast(remote ? 'On-chain farm loaded' : 'Joined: your farm is now on chain');
   } catch (e) {
-    toast(C.lowFunds(e) ? `Not enough GNOT: get free test GNOT at ${C.FAUCET.replace('https://', '')}` : e.message || String(e), 5000);
+    toast(C.lowFunds(e) ? `Not enough GNOT${C.FAUCET ? `: get free test GNOT at ${C.FAUCET.replace('https://', '')}` : ' in this wallet'}` : e.message || String(e), 5000);
     sound.play('error');
   }
 }
@@ -1265,7 +1269,7 @@ async function collectOnChain() {
     if (remote) {
       await done(0, null).catch(() => {});
     } else {
-      toast(C.lowFunds(e) ? `Not enough GNOT for the network fee: get free test GNOT at ${C.FAUCET.replace('https://', '')}` : e.message || String(e), 5000);
+      toast(C.lowFunds(e) ? `Not enough GNOT for the network fee${C.FAUCET ? `: get free test GNOT at ${C.FAUCET.replace('https://', '')}` : ''}` : e.message || String(e), 5000);
       sound.play('error');
     }
   } finally {

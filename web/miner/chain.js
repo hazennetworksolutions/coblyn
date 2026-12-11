@@ -23,6 +23,26 @@ export const CHAIN = {
   ugnotPerGas: 1 / 1000, // fallback when the price cannot be read
   feeMargin: 1.5, // the price can rise between reading it and the block
 };
+// Mainnet (gnoland-1): coblyn.xyz plays the mainnet season; testnet.coblyn.xyz keeps the Onyx season.
+// The same build serves both; on localhost, ?chain=mainnet points it at mainnet.
+export const MAINNET = (() => {
+  try {
+    const h = globalThis.location?.hostname;
+    const q = new URLSearchParams(globalThis.location?.search ?? '');
+    const local = h === 'localhost' || h === '127.0.0.1';
+    if (h === 'coblyn.xyz' || h === 'www.coblyn.xyz' || (local && q.get('chain') === 'mainnet')) {
+      Object.assign(CHAIN, {
+        chainId: 'gnoland-1',
+        rpc: 'https://rpc.gno.land',
+        web: 'https://gno.land',
+        indexer: 'https://indexer.gno.land/graphql/query',
+        pkg: 'gno.land/r/nym-coblyn000/coblyn/miner/v2',
+      });
+      return true;
+    }
+  } catch { /* not a browser */ }
+  return false;
+})();
 // Local rehearsal: on localhost only, ?chain=local&pkg=gno.land/r/… points the game at a local gnodev
 // node (chain id dev). The live site never switches (its CSP would block the node anyway).
 export const LOCAL = (() => {
@@ -103,8 +123,8 @@ function parseString(raw) {
 // The realm's page on gnoweb (Render): the season, or one player's farm and history.
 export const webUrl = (addr = '') => `${CHAIN.web}/${CHAIN.pkg.replace(/^gno\.land\//, '')}${addr ? `:${addr}` : ''}`;
 
-// Test GNOT for Onyx (the Faucet Hub lists the onyx-1 faucet).
-export const FAUCET = 'https://faucet.gno.land';
+// Test GNOT for Onyx (the Faucet Hub lists the onyx-1 faucet); mainnet GNOT has no faucet.
+export const FAUCET = MAINNET ? null : 'https://faucet.gno.land';
 // Join needs about 0.6 GNOT: the farm's storage deposit (~5.4 KB at 100 ugnot per byte for the first player
 // of a season, refunded when the farm shrinks) and the fee, with a margin.
 export const JOIN_NEED = 600000;

@@ -14,12 +14,23 @@
 import * as E from '../web/miner/economy.js';
 import { CHAIN, season as readSeason, state as readState, playerSeason as readPlayerSeason, encodeLog } from '../web/miner/chain.js';
 
-const DEFAULTS = {
-  pkg: CHAIN.pkg, // the main realm
-  rpc: 'https://gnoland-onyx-rpc.hazennetworksolutions.com',
-  indexer: 'https://indexer.onyx.testnets.gno.land/graphql/query',
+// The two deployments: the Onyx testnet (Alpha Season) and Gno.land mainnet (--network mainnet).
+const NETWORKS = {
+  onyx: {
+    chainId: 'onyx-1',
+    pkg: CHAIN.pkg, // the main realm
+    rpc: 'https://gnoland-onyx-rpc.hazennetworksolutions.com',
+    indexer: 'https://indexer.onyx.testnets.gno.land/graphql/query',
+  },
+  mainnet: {
+    chainId: 'gnoland-1',
+    pkg: 'gno.land/r/nym-coblyn000/coblyn/miner/v2',
+    rpc: 'https://rpc.gno.land',
+    indexer: 'https://indexer.gno.land/graphql/query',
+  },
 };
-const CHAIN_ID = 'onyx-1';
+const DEFAULTS = NETWORKS.onyx;
+let CHAIN_ID = DEFAULTS.chainId;
 
 // ---------- the realm's rules (realms/r/miner/v2/miner.gno) ----------
 const DAY = 24 * 3600 * 1000;
@@ -420,7 +431,8 @@ function usage(code) {
 Replays a player's Join/Collect transactions with web/miner/economy.js and compares the result
 with the farm and season result the realm stores. Read-only: no keys, no transactions.
 
-  realmPkgPath    default ${DEFAULTS.pkg}
+  realmPkgPath    default ${DEFAULTS.pkg} (mainnet: ${NETWORKS.mainnet.pkg})
+  --network NAME  onyx (default) or mainnet: sets the realm, RPC and indexer below
   --indexer URL   tx-indexer GraphQL (default ${DEFAULTS.indexer})
   --rpc URL       RPC node (default ${DEFAULTS.rpc})
   -v, --verbose   print every transaction and its replay
@@ -440,7 +452,12 @@ function parseArgs(argv) {
       if (!v || !/^https?:\/\//.test(v)) usage(2);
       return v;
     };
-    if (a === '--indexer') o.indexer = val();
+    if (a === '--network') {
+      const n = NETWORKS[argv[++i]];
+      if (!n) usage(2);
+      Object.assign(o, { indexer: n.indexer, rpc: n.rpc, pkg: n.pkg });
+      CHAIN_ID = n.chainId;
+    } else if (a === '--indexer') o.indexer = val();
     else if (a === '--rpc') o.rpc = val();
     else if (a === '-v' || a === '--verbose') o.verbose = true;
     else if (a === '--self-test') o.selfTest = true;
