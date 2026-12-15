@@ -479,6 +479,12 @@ const CLOCK_MARKS = [[3 * 86400e3, '3 days'], [86400e3, '1 day'], [3600e3, '1 ho
 const START_NOTE = (when) => `The game's realm is live on ${C.CHAIN.chainId}. Linking your wallet opens when the first shared season starts (${when}); until then you play as a guest in this browser.`;
 function renderClock() {
   const live = ui.chainLive;
+  if (live && live.halted) {
+    const el = $('seasonClock');
+    el.className = 'season-clock';
+    el.innerHTML = `<span>${seasonName(live.season || 1)}</span><b>Closed</b>`;
+    return;
+  }
   if (live && !live.halted && !(live.season > 0) && live.start > Date.now()) {
     const el = $('seasonClock');
     const d = new Date(live.start);
@@ -514,6 +520,28 @@ function renderClock() {
     }
   }
 }
+// When the realm is halted (the Onyx Alpha Season closed), the realm's own reason is shown on the stage, so a
+// visitor sees at once that on-chain play moved on; coblyn.xyz in the text becomes the link.
+// The Alpha Pioneer NFT (Sinopia, gnoland-1) for every wallet that played the Alpha Season; switch to the
+// past tense with the collection link once it is minted.
+const PIONEER_NOTE = 'Every Alpha Season player gets the <b>Alpha Pioneer NFT</b> on Gno.land mainnet: one card, the same for all.';
+let haltKey = '';
+function renderHalt() {
+  const live = ui.chainLive;
+  const reason = live && live.halted ? String(live.haltReason || '') : '';
+  const key = ui.haltHidden ? 'hidden' : reason;
+  if (key === haltKey) return;
+  haltKey = key;
+  const el = $('haltBanner');
+  if (!reason || ui.haltHidden) { el.hidden = true; el.innerHTML = ''; return; }
+  const esc = (x) => x.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const text = esc(reason).replace(/\bcoblyn\.xyz\b/, '<a href="https://coblyn.xyz">coblyn.xyz</a>');
+  el.innerHTML = `<button class="hb-x" type="button" aria-label="Hide this notice">×</button><span class="hb-title">${esc(seasonName(live.season || 1))} closed</span><span class="hb-text">${text}</span>` +
+    (C.MAINNET ? '' : `<span class="hb-text">${PIONEER_NOTE}</span><a class="hb-go" href="https://coblyn.xyz">Play Season 1 on mainnet</a>`) +
+    '<span class="hb-sub">Your guest farm keeps working here. Results recorded on chain stay as they are.</span>';
+  el.hidden = false;
+  el.querySelector('.hb-x').onclick = () => { ui.haltHidden = true; renderHalt(); };
+}
 // Wallet status in the top bar, so a player sees at once whether the farm is on chain.
 let pillKey = '';
 function renderWallet() {
@@ -542,6 +570,7 @@ function openChainSection() {
 function hud() {
   renderCoach();
   renderClock();
+  renderHalt();
   renderWallet();
   const t = now();
   E.settle(st, t);
@@ -1202,6 +1231,7 @@ async function linkChain() {
 }
 async function collectOnChain() {
   if (ui.collecting) return;
+  if (ui.chainLive && ui.chainLive.halted) return toast(ui.chainLive.haltReason || 'On-chain play is stopped', 5000);
   if (!C.hasAdena()) return toast('Adena is needed to collect on chain');
   ui.collecting = true;
   if (C.tooBig(chain.log, E.installed(st).length)) {

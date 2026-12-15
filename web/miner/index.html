@@ -13,19 +13,19 @@
 <meta property="og:site_name" content="Coblyn">
 <meta property="og:title" content="Coblyn · GPU mining on Gno.land">
 <meta property="og:description" content="Your gnome crew builds a GPU-mining farm, from a bedroom to an Arctic hall. On-chain seasons on Gno.land.">
-<link rel="canonical" href="https://testnet.coblyn.xyz/">
-<meta property="og:url" content="https://testnet.coblyn.xyz/">
-<meta property="og:image" content="https://testnet.coblyn.xyz/assets/og.jpg?v=4">
+<link rel="canonical" href="https://coblyn.xyz/">
+<meta property="og:url" content="https://coblyn.xyz/">
+<meta property="og:image" content="https://coblyn.xyz/assets/og.jpg?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://testnet.coblyn.xyz/assets/og.jpg?v=4">
+<meta name="twitter:image" content="https://coblyn.xyz/assets/og.jpg?v=4">
 <meta property="og:image:alt" content="Coblyn logo next to a gnome striking a glowing vein beside orange GPU rigs">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"WebSite","@id":"https://testnet.coblyn.xyz/#website","name":"Coblyn","url":"https://testnet.coblyn.xyz/","inLanguage":"en","publisher":{"@id":"https://testnet.coblyn.xyz/#publisher"}},
-{"@type":"Organization","@id":"https://testnet.coblyn.xyz/#publisher","name":"Hazen Network Solutions","url":"https://hazennetworksolutions.com"},
-{"@type":"VideoGame","name":"Coblyn","url":"https://testnet.coblyn.xyz/","description":"A 3D GPU-mining farm game in the browser: your gnome crew grows the farm from a bedroom to an Arctic hall in 28-day seasons. Every season score is replayed and verified by a realm on the Gno.land Onyx testnet.","image":"https://testnet.coblyn.xyz/assets/og.jpg","genre":["Simulation","Strategy"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","playMode":"SinglePlayer","isAccessibleForFree":true,"inLanguage":"en","publisher":{"@id":"https://testnet.coblyn.xyz/#publisher"},"author":{"@id":"https://testnet.coblyn.xyz/#publisher"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@type":"WebSite","@id":"https://coblyn.xyz/#website","name":"Coblyn","url":"https://coblyn.xyz/","inLanguage":"en","publisher":{"@id":"https://coblyn.xyz/#publisher"}},
+{"@type":"Organization","@id":"https://coblyn.xyz/#publisher","name":"Hazen Network Solutions","url":"https://hazennetworksolutions.com"},
+{"@type":"VideoGame","name":"Coblyn","url":"https://coblyn.xyz/","description":"A 3D GPU-mining farm game in the browser: your gnome crew grows the farm from a bedroom to an Arctic hall in 28-day seasons. Every season score is replayed and verified by a realm on Gno.land.","image":"https://coblyn.xyz/assets/og.jpg","genre":["Simulation","Strategy"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","playMode":"SinglePlayer","isAccessibleForFree":true,"inLanguage":"en","publisher":{"@id":"https://coblyn.xyz/#publisher"},"author":{"@id":"https://coblyn.xyz/#publisher"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 ]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,7 +38,7 @@
 <link rel="modulepreload" href="props.js?v=5">
 <link rel="modulepreload" href="vendor/three/addons/lights/RectAreaLightTexturesLib.js">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="miner.css?v=2">
+<link rel="stylesheet" href="miner.css?v=3">
 </head>
 <body>
 <main id="app">
@@ -67,6 +67,7 @@
     <canvas id="scene"></canvas>
     <div class="stage-tl"><div id="eventBar" class="event-bar" hidden></div></div>
     <div id="seasonClock" class="season-clock" aria-live="polite"></div>
+    <div id="haltBanner" class="halt-banner" role="status" hidden></div>
     <div id="toast" class="toast" hidden></div>
     <div id="cardPanel" class="card-panel" hidden></div>
     <div id="goal" class="goal-card" hidden></div>
@@ -109,6 +110,6 @@
   <form method="dialog"><button class="primary" id="dlgOk">OK</button></form>
 </dialog>
 
-<script type="module" src="app.js?v=26"></script>
+<script type="module" src="app.js?v=27"></script>
 </body>
 </html>

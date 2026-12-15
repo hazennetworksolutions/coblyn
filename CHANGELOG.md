@@ -21,6 +21,27 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.70 — 15 Dec 2026
+
+#### Changed
+- The Alpha Season on Onyx closed on 15 Dec at 10:00 UTC (`Halt`, block 1875095,
+  `2cuyvYce3WJ5xW9exVZrD3gY0Tg2vioPOMiai/+GstY=`). The site now shows the realm's own closing message in a banner
+  on the stage: everyone who played the Alpha Season gets the Alpha Pioneer NFT on Gno.land mainnet, with a
+  link to Season 1 on coblyn.xyz. The banner can be hidden. The season clock reads "Closed", and a linked farm
+  explains the close instead of sending a Collect. The guest farm keeps working.
+- coblyn.xyz is the home of the game: canonical, Open Graph, JSON-LD, sitemap, robots.txt and security.txt name
+  coblyn.xyz. testnet.coblyn.xyz stays as the Onyx test site.
+
+#### Added
+- Mainnet Season 1 is scheduled: `Start` on `gno.land/r/nym-coblyn000/coblyn/miner/v2` opens it on 15 Dec at
+  16:00 UTC for 28 days (block 2301172, `+A/D1E0C5lbC5NHcB+Um22gbDFFzZaiZNh9C73MlKt8=`).
+- `art/pioneer`: the Alpha Pioneer card. It is one card, the same for every Alpha Season wallet, with no score or
+  rank. The SVG is 10 KB and passes Sinopia's on-chain SVG allowlist. It is minted as a GRC721 collection on
+  Sinopia. Rehearsal on Onyx: collection 16 of sinopia4, 7 tokens, each sent to its wallet.
+- `realms/r/alpha`: a small record realm for the same roll. It has soulbound entries written by the admin and a
+  one-way `Seal`, with tests. It is on Onyx (block 1863839, `CrUTPqG/+aPeqGpM4A5t8mcUgdnP9rlxz3tBM3LUT58=`) as the
+  record-only alternative to the NFT.
+
 ### 0.6.69 — 11 Dec 2026
 
 #### Added

@@ -428,3 +428,22 @@ table.lb tr.me td { color: var(--accent); font-weight: 600; }
 @media (max-width: 1100px) { .demo-bar { top: auto; bottom: 46px; } }
 @media (max-width: 760px) { .demo-bar { bottom: 52px; } .demo-bar.folded { bottom: 8px; left: 8px; transform: none; max-width: calc(100% - 96px); flex-wrap: nowrap; padding: 4px 6px; } .demo-bar.folded .demo-note { font-size: 11px; line-height: 1.2; } .demo-toggle { white-space: nowrap; } }
 body.demo #goal { display: none; }
+
+/* The realm was stopped by its admin (the Alpha Season on Onyx closed): one banner on the stage, read from the chain. */
+.halt-banner { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 6; width: max-content; max-width: min(620px, calc(100% - 240px));
+  display: grid; gap: 4px; padding: 12px 18px; text-align: center; background: rgba(22, 25, 29, 0.94); border: 1px solid #f2c65c; border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(242, 198, 92, 0.12); }
+.halt-banner .hb-title { font-family: var(--font-head); font-weight: 700; font-size: 20px; letter-spacing: 0.04em; color: #f2c65c; text-transform: uppercase; }
+.halt-banner .hb-text { font-size: 14px; line-height: 1.45; color: var(--text); }
+.halt-banner .hb-sub { font-size: 12px; color: var(--text-2); }
+.halt-banner a { color: #f2c65c; font-weight: 600; }
+.halt-banner .hb-x { position: absolute; top: 4px; right: 6px; border: 0; background: transparent; color: var(--text-2); font-size: 18px; line-height: 1; padding: 4px 6px; }
+.halt-banner .hb-x:hover { color: var(--text); }
+.halt-banner .hb-go { justify-self: center; margin-top: 4px; padding: 6px 14px; border-radius: 6px; background: #f2c65c; color: #16191d; font-weight: 700; text-decoration: none; }
+@media (max-width: 760px) {
+  .halt-banner { top: 8px; max-width: calc(100% - 16px); width: calc(100% - 16px); padding: 8px 26px 8px 10px; gap: 3px; }
+  .halt-banner .hb-title { font-size: 15px; }
+  .halt-banner .hb-text { font-size: 12px; line-height: 1.35; }
+  .halt-banner .hb-go { padding: 4px 10px; font-size: 12px; margin-top: 2px; }
+  .halt-banner .hb-sub { display: none; }
+}

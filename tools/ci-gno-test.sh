@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 GNO_SRC=$(cd "${1:?gno source dir}" && pwd)
 shift || true
 DIRS=("$@")
-[ ${#DIRS[@]} -gt 0 ] || DIRS=(realms/p/miner/v2 realms/r/miner/v2 realms/r/tavern)
+[ ${#DIRS[@]} -gt 0 ] || DIRS=(realms/p/miner/v2 realms/r/miner/v2 realms/r/tavern realms/r/alpha)
 
 GNOBIN=${GNOBIN:-$GNO_SRC/build/gno}
 if [ ! -x "$GNOBIN" ]; then
