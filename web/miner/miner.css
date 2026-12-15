@@ -437,6 +437,7 @@ body.demo #goal { display: none; }
 .halt-banner .hb-text { font-size: 14px; line-height: 1.45; color: var(--text); }
 .halt-banner .hb-sub { font-size: 12px; color: var(--text-2); }
 .halt-banner a { color: #f2c65c; font-weight: 600; }
+.halt-banner .hb-card { justify-self: center; width: min(320px, 100%); height: auto; margin: 4px 0 2px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5); }
 .halt-banner .hb-x { position: absolute; top: 4px; right: 6px; border: 0; background: transparent; color: var(--text-2); font-size: 18px; line-height: 1; padding: 4px 6px; }
 .halt-banner .hb-x:hover { color: var(--text); }
 .halt-banner .hb-go { justify-self: center; margin-top: 4px; padding: 6px 14px; border-radius: 6px; background: #f2c65c; color: #16191d; font-weight: 700; text-decoration: none; }
@@ -446,4 +447,22 @@ body.demo #goal { display: none; }
   .halt-banner .hb-text { font-size: 12px; line-height: 1.35; }
   .halt-banner .hb-go { padding: 4px 10px; font-size: 12px; margin-top: 2px; }
   .halt-banner .hb-sub { display: none; }
+  .halt-banner .hb-card { width: min(200px, 70%); margin: 2px 0; }
+}
+
+/* Before the first shared season opens (mainnet Season 1): a big countdown on the stage, read from the realm. */
+.open-banner { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -58%); z-index: 6; display: grid; justify-items: center; gap: 6px;
+  padding: 22px 34px 20px; min-width: min(460px, calc(100% - 24px)); text-align: center; background: rgba(15, 17, 20, 0.9); border: 1px solid var(--accent);
+  border-radius: 12px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(242, 162, 58, 0.12); pointer-events: none; }
+.open-banner .ob-kicker { font-family: var(--font-head); font-weight: 600; font-size: 15px; letter-spacing: 0.18em; color: var(--accent); text-transform: uppercase; }
+.open-banner .ob-title { font-family: var(--font-head); font-weight: 700; font-size: 30px; letter-spacing: 0.04em; color: var(--text); text-transform: uppercase; }
+.open-banner .ob-time { font-family: var(--font-mono); font-weight: 600; font-size: 64px; line-height: 1.05; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.open-banner .ob-when { font-size: 14px; color: var(--text); }
+.open-banner .ob-sub { font-size: 12px; color: var(--text-2); max-width: 380px; }
+@media (max-width: 760px) {
+  .open-banner { top: 10px; transform: translateX(-50%); padding: 12px 16px; gap: 3px; min-width: 0; width: calc(100% - 20px); }
+  .open-banner .ob-title { font-size: 20px; }
+  .open-banner .ob-time { font-size: 40px; }
+  .open-banner .ob-when { font-size: 12px; }
+  .open-banner .ob-sub { display: none; }
 }

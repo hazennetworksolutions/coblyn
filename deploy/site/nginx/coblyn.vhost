@@ -1,7 +1,8 @@
 # /etc/nginx/sites-available/coblyn  (source: deploy/site/nginx/coblyn.vhost)
-# Coblyn - static browser game. testnet.coblyn.xyz serves the game (HTML, ES modules, vendored three.js; no API,
-# no backend). coblyn.xyz, www.coblyn.xyz and the old address coblyn.hazennetworksolutions.com redirect to it
-# (301, path and query kept) until mainnet, when the apex serves mainnet.
+# Coblyn - static browser game (HTML, ES modules, vendored three.js; no API, no backend). coblyn.xyz (Gno.land
+# mainnet) and testnet.coblyn.xyz (Onyx testnet) serve the same release: the game picks its network from the host
+# name (web/miner/chain.js). www.coblyn.xyz and the old address coblyn.hazennetworksolutions.com redirect to
+# coblyn.xyz (301, path and query kept).
 # /var/www/coblyn/current -> /var/www/coblyn/releases/<tag>/ (switched atomically by coblyn-release)
 # Headers + CSP: snippets/coblyn-headers.conf. Never add default_server here.
 # Certificates: testnet.coblyn.xyz (SAN coblyn.xyz, www.coblyn.xyz) and the existing coblyn.hazennetworksolutions.com.
@@ -9,7 +10,7 @@
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
-    server_name testnet.coblyn.xyz;
+    server_name coblyn.xyz testnet.coblyn.xyz;
 
     root /var/www/coblyn/current;
     index index.html;
@@ -71,13 +72,13 @@ server {
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 }
 
-# apex and www -> the testnet game (until mainnet)
+# www -> coblyn.xyz
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
-    server_name coblyn.xyz www.coblyn.xyz;
+    server_name www.coblyn.xyz;
     include /etc/nginx/snippets/coblyn-headers.conf;
-    return 301 https://testnet.coblyn.xyz$request_uri;
+    return 301 https://coblyn.xyz$request_uri;
 
     ssl_certificate /etc/letsencrypt/live/testnet.coblyn.xyz/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/testnet.coblyn.xyz/privkey.pem;
@@ -85,13 +86,13 @@ server {
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 }
 
-# the old address -> the testnet game (path and query kept)
+# the old address -> coblyn.xyz (path and query kept)
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
     server_name coblyn.hazennetworksolutions.com;
     include /etc/nginx/snippets/coblyn-headers.conf;
-    return 301 https://testnet.coblyn.xyz$request_uri;
+    return 301 https://coblyn.xyz$request_uri;
 
     ssl_certificate /etc/letsencrypt/live/coblyn.hazennetworksolutions.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/coblyn.hazennetworksolutions.com/privkey.pem;

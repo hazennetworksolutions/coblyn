@@ -21,6 +21,24 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.71 — 15 Dec 2026
+
+#### Added
+- A big countdown on the stage until mainnet Season 1 opens, read from the realm (`Season().start`), with the time
+  in UTC and in the player's own time. At zero the game asks the realm again and the live season takes over
+  without a reload.
+
+#### Changed
+- coblyn.xyz serves the game on Gno.land mainnet, and testnet.coblyn.xyz stays the Onyx test site. Both serve the
+  same release (`deploy/site/nginx/coblyn.vhost`). www.coblyn.xyz and the old address redirect to coblyn.xyz.
+- Mainnet reads go to our own mainnet RPC first, with Gno's public RPC as the fallback when ours does not answer.
+  The CSP allows both.
+- Mainnet Season 1 is plain "Season 1". The Alpha name and the gold alpha belong to the Onyx Alpha Season only, on
+  badges and share cards too (`setAlphaSeason`).
+- On the closed Onyx season, the season box reads "Closed", with no countdown or place. The profile shows no
+  place either. The closing banner shows the Alpha Pioneer NFT card itself (`assets/alpha-pioneer.svg`, the same
+  file as `art/pioneer`).
+
 ### 0.6.70 — 15 Dec 2026
 
 #### Changed

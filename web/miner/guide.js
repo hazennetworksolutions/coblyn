@@ -2,7 +2,7 @@
 // the right tab and moving the camera when needed) and shows a picture or a live chart built from
 // economy.js, so the numbers stay right when the balance changes. Loaded on demand.
 import * as E from './economy.js?v=4';
-import * as B from './badges.js?v=6'; // the same module instance the game already loaded
+import * as B from './badges.js?v=7'; // the same module instance the game already loaded
 
 const IMG = (n) => `assets/guide/${n}.jpg?v=1`;
 const fmt = (v) => (v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : v >= 1e4 ? `${Math.round(v / 1e3)}k` : Math.round(v).toLocaleString('en-US'));

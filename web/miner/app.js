@@ -5,7 +5,7 @@ import * as E from './economy.js?v=4';
 import { Scene } from './scene.js?v=11';
 import { sound } from './sound.js?v=5';
 
-import * as C from './chain.js?v=7';
+import * as C from './chain.js?v=8';
 import * as A from './achievements.js?v=4';
 import * as S from './social.js?v=4';
 import * as G from './goals.js?v=3';
@@ -522,6 +522,40 @@ function renderClock() {
 }
 // When the realm is halted (the Onyx Alpha Season closed), the realm's own reason is shown on the stage, so a
 // visitor sees at once that on-chain play moved on; coblyn.xyz in the text becomes the link.
+// Before the first shared season opens, a big countdown on the stage to the realm's start time (Season().start).
+// At zero it asks the realm again, so the live season takes over without a reload.
+let openKey = '';
+let openAsked = 0;
+function renderOpening() {
+  const live = ui.chainLive;
+  const el = $('openBanner');
+  const pending = live && !live.halted && !(live.season > 0) && live.start > 0;
+  if (!pending) {
+    if (!el.hidden) { el.hidden = true; el.innerHTML = ''; openKey = ''; }
+    return;
+  }
+  const left = live.start - Date.now();
+  if (left <= 0) {
+    el.hidden = true;
+    if (Date.now() - openAsked > 15000) { openAsked = Date.now(); refreshSeason(); }
+    return;
+  }
+  const s = Math.floor(left / 1000);
+  const hms = `${pad2(Math.floor((s % 86400) / 3600))}:${pad2((s % 3600) / 60)}:${pad2(s % 60)}`;
+  const time = s >= 86400 ? `${Math.floor(s / 86400)}d ${hms}` : hms;
+  if (!openKey) {
+    const d = new Date(live.start);
+    const utc = `${d.toLocaleString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}, ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())} UTC`;
+    const local = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    el.innerHTML = `<span class="ob-kicker">${C.MAINNET ? 'Gno.land mainnet' : C.CHAIN.chainId}</span><span class="ob-title">${seasonName(1)} opens in</span>` +
+      `<b class="ob-time" id="openTime">${time}</b><span class="ob-when">${utc} · ${local} your time</span>` +
+      '<span class="ob-sub">Your farm is ready: play as a guest now, link your wallet when the season opens.</span>';
+    openKey = 'on';
+    el.hidden = false;
+  } else {
+    $('openTime').textContent = time;
+  }
+}
 // The Alpha Pioneer NFT (Sinopia, gnoland-1) for every wallet that played the Alpha Season; switch to the
 // past tense with the collection link once it is minted.
 const PIONEER_NOTE = 'Every Alpha Season player gets the <b>Alpha Pioneer NFT</b> on Gno.land mainnet: one card, the same for all.';
@@ -537,7 +571,7 @@ function renderHalt() {
   const esc = (x) => x.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const text = esc(reason).replace(/\bcoblyn\.xyz\b/, '<a href="https://coblyn.xyz">coblyn.xyz</a>');
   el.innerHTML = `<button class="hb-x" type="button" aria-label="Hide this notice">×</button><span class="hb-title">${esc(seasonName(live.season || 1))} closed</span><span class="hb-text">${text}</span>` +
-    (C.MAINNET ? '' : `<span class="hb-text">${PIONEER_NOTE}</span><a class="hb-go" href="https://coblyn.xyz">Play Season 1 on mainnet</a>`) +
+    (C.MAINNET ? '' : `<img class="hb-card" src="assets/alpha-pioneer.svg?v=1" width="1200" height="630" alt="The Alpha Pioneer NFT card: a gold medallion with the winter gnome and the gold alpha, titled Alpha Pioneer, Alpha Season, Winter 2026"><span class="hb-text">${PIONEER_NOTE}</span><a class="hb-go" href="https://coblyn.xyz">Play Season 1 on mainnet</a>`) +
     '<span class="hb-sub">Your guest farm keeps working here. Results recorded on chain stay as they are.</span>';
   el.hidden = false;
   el.querySelector('.hb-x').onclick = () => { ui.haltHidden = true; renderHalt(); };
@@ -571,6 +605,7 @@ function hud() {
   renderCoach();
   renderClock();
   renderHalt();
+  renderOpening();
   renderWallet();
   const t = now();
   E.settle(st, t);
@@ -929,7 +964,7 @@ function ocBulk(ids, label) {
 // The generator (badges.js, an exact copy of art/badges/badges.mjs) is loaded after the game starts;
 // cards are drawn in the browser, never minted. Every badge is a value threshold, on chain too.
 let B = null;
-import('./badges.js?v=6').then((m) => { B = m; if (ui.tab === 'farm') renderSide(); }).catch(() => {});
+import('./badges.js?v=7').then((m) => { m.setAlphaSeason(!C.MAINNET); B = m; if (ui.tab === 'farm') renderSide(); }).catch(() => {});
 const iconCache = new Map();
 function badgeIcon(tier, winter, size = 44) {
   if (!B || !tier) return '';
@@ -1462,7 +1497,7 @@ function profileHTML() {
       <span class="pf-badge">${b ? b.name : 'No badge yet'}${nb ? ` · next ${nb.name} at ${fmt(nb.min)}` : ''}</span>
       <span class="goal-bar"><span style="width:${Math.round(prog * 100)}%"></span></span></div>
     <div class="pf-grid">
-      <div><span class="label">Place</span><b>${me && me.players ? placeText(me).replace(/<\/?b>/g, '').replace(' · ', '') : '—'}</b></div>
+      <div><span class="label">Place</span><b>${me && me.players && !ui.chainLive?.halted ? placeText(me).replace(/<\/?b>/g, '').replace(' · ', '') : '—'}</b></div>
       <div><span class="label">Streak</span><b>${d ? `🔥 ${d.streak || 0}` : '—'}</b></div>
       <div><span class="label">Trophies</span><b>${tro} / ${G.TROPHIES.length}</b></div>
       <div><span class="label">Achievements</span><b>${achN} / ${A.ACHIEVEMENTS.length}</b></div>

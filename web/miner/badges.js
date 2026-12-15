@@ -59,9 +59,14 @@ export const TIER_DEFS = {
 // The label for the season number. Owner rule: no "value"/"worth" wording on art.
 export const SCORE_LABEL = 'SCORE';
 
-// Season 1 is the Alpha Season (display only: on chain it is season 1).
-export const seasonLabel = (n) => (Number(n) === 1 ? 'ALPHA SEASON' : `SEASON ${n}`);
-const seasonWords = (n) => (Number(n) === 1 ? 'Alpha Season' : `season ${n}`);
+// Season 1 on the Onyx testnet is the Alpha Season (display only: on chain it is season 1), the only season with
+// the gold alpha. On Gno.land mainnet season 1 is plain "Season 1": the game calls setAlphaSeason(false) there.
+let ALPHA_SEASON = true;
+export function setAlphaSeason(on) {
+  ALPHA_SEASON = !!on;
+}
+export const seasonLabel = (n) => (ALPHA_SEASON && Number(n) === 1 ? 'ALPHA SEASON' : `SEASON ${n}`);
+const seasonWords = (n) => (ALPHA_SEASON && Number(n) === 1 ? 'Alpha Season' : `season ${n}`);
 
 // ---------- small helpers ----------
 
@@ -544,7 +549,7 @@ function alphaSeal(cx = 46, cy = 46, r = 27) {
       el('path', { d: glyph, fill: 'none', stroke: PALETTE.alphaInk, 'stroke-width': 4.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
   );
 }
-const isAlpha = (season) => Number(season) === 1;
+const isAlpha = (season) => ALPHA_SEASON && Number(season) === 1;
 
 // ---------- defs ----------
 function defs(t, P) {

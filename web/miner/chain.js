@@ -33,7 +33,9 @@ export const MAINNET = (() => {
     if (h === 'coblyn.xyz' || h === 'www.coblyn.xyz' || (local && q.get('chain') === 'mainnet')) {
       Object.assign(CHAIN, {
         chainId: 'gnoland-1',
-        rpc: 'https://rpc.gno.land',
+        // our mainnet RPC first (a node of our own, not a validator); Gno's public one if ours does not answer
+        rpc: 'https://gnoland-mainnet-rpc.hazennetworksolutions.com',
+        rpcFallback: 'https://rpc.gno.land',
         web: 'https://gno.land',
         indexer: 'https://indexer.gno.land/graphql/query',
         pkg: 'gno.land/r/nym-coblyn000/coblyn/miner/v2',
@@ -98,14 +100,30 @@ export const GAS_SOON = 150000000;
 const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const unb64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)));
 
+// One JSON-RPC call; when the primary node does not answer (network error, timeout, HTTP error) the fallback
+// node, if the network has one, gets the same request. An answer with an application error is final.
+async function rpcCall(body) {
+  const urls = CHAIN.rpcFallback ? [CHAIN.rpc, CHAIN.rpcFallback] : [CHAIN.rpc];
+  let err;
+  for (const [i, url] of urls.entries()) {
+    try {
+      const res = await fetch(url, {
+        signal: AbortSignal.timeout(i < urls.length - 1 ? 8000 : 15000), // a stuck RPC must not freeze the game
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+      });
+      if (!res.ok) throw new Error(`RPC HTTP ${res.status}`);
+      return await res.json();
+    } catch (e) {
+      err = e;
+    }
+  }
+  throw err;
+}
+
 async function abci(path, data) {
-  const res = await fetch(CHAIN.rpc, {
-    signal: AbortSignal.timeout(15000), // a stuck RPC must not freeze the game
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'abci_query', params: { path, data: b64(data) } }),
-  });
-  const j = await res.json();
+  const j = await rpcCall(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'abci_query', params: { path, data: b64(data) } }));
   const base = j?.result?.response?.ResponseBase;
   if (!base) throw new Error('Could not read the RPC response');
   if (base.Error) throw new Error(base.Log || 'query error');
