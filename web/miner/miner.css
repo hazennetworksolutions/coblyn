@@ -132,6 +132,10 @@ dialog h2 { font-family: var(--font-head); font-size: 26px; margin-bottom: 8px; 
 dialog p { line-height: 1.5; color: var(--text-2); margin-bottom: 12px; }
 dialog p b { color: var(--text); font-family: var(--font-mono); }
 dialog .primary { width: 100%; }
+.dlg-actions { display: flex; gap: 8px; }
+.dlg-actions .ghost { flex: 0 0 auto; min-width: 96px; }
+.dlg-actions .ghost[hidden] { display: none; }
+dialog .dlg-actions .primary { flex: 1; width: auto; }
 .dlg-credit { display: flex; align-items: center; gap: 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
 
 @media (max-width: 1100px) and (min-width: 761px) {

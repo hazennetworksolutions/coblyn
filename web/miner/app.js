@@ -173,6 +173,7 @@ function dialog(title, html) {
   okAction = null;
   okMust = false;
   $('dlgOk').textContent = 'OK';
+  $('dlgAlt').hidden = true;
   $('dlgTitle').textContent = title;
   $('dlgBody').innerHTML = html;
   $('dlg').showModal();
@@ -182,6 +183,7 @@ $('dlg').addEventListener('close', () => {
   okAction = null;
   okMust = false;
   $('dlgOk').textContent = 'OK';
+  $('dlgAlt').hidden = true;
   renderCoach();
 });
 $('dlg').addEventListener('cancel', (e) => { if (okMust) e.preventDefault(); });
@@ -1614,8 +1616,10 @@ if (!saved && !DEMO) {
     <p>Buy cards in the Market, overclock them, and move to a bigger facility when you run out of slots. Every week a halving cuts the reward and a new, more efficient card generation launches. As difficulty rises, old cards stop paying for their power: upgrade in time.</p>
     <p><b>How to play</b> (top bar) walks you through the game step by step.</p>`);
 } else if (away > 60000 && st.pool - poolBefore > 0.5) {
-  dialog('While you were away', `<p>${dur(away / HOUR)} passed. Your rigs mined <b>${fmt(st.pool - poolBefore)} BLK</b>${E.stopped(st, now()) ? '; the monitoring window ran out, so they have been idle for a while' : ''}.</p>`);
+  dialog('While you were away', `<p>${dur(away / HOUR)} passed. Your rigs mined <b>${fmt(st.pool - poolBefore)} BLK</b>${E.stopped(st, now()) ? '; the monitoring window ran out, so they have been idle for a while' : ''}.</p>
+    <p>Collect now, or later from the top bar: the pool keeps it until then.</p>`);
   $('dlgOk').textContent = 'Collect';
+  $('dlgAlt').hidden = false;
   okAction = () => $('claim').click();
 }
 window.__miner = { E, scene, sound, get st() { return st; }, get ui() { return ui; }, refreshSeason };

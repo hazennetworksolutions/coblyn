@@ -21,6 +21,11 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.74 — 15 Dec 2026
+
+- The "While you were away" dialog has a **Later** button next to Collect. A player can keep the pool and collect
+  several sessions in one go from the top bar; the dialog says so.
+
 ### 0.6.73 — 15 Dec 2026
 
 #### Fixed
