@@ -556,9 +556,10 @@ function renderOpening() {
     $('openTime').textContent = time;
   }
 }
-// The Alpha Pioneer NFT (Sinopia, gnoland-1) for every wallet that played the Alpha Season; switch to the
-// past tense with the collection link once it is minted.
-const PIONEER_NOTE = 'Every Alpha Season player gets the <b>Alpha Pioneer NFT</b> on Gno.land mainnet: one card, the same for all.';
+// The Alpha Pioneer NFT (Sinopia collection 2 on gnoland-1, minted 15 Dec 2026), sent to every wallet that
+// played the Alpha Season.
+const PIONEER_NOTE = 'Every Alpha Season player received the <b>Alpha Pioneer NFT</b> on Gno.land mainnet: one card, the same for all. ' +
+  '<a href="https://gno.land/r/nym-sinopia000/sinopia/gallery:c/2" target="_blank" rel="noopener">See the collection</a>';
 let haltKey = '';
 function renderHalt() {
   const live = ui.chainLive;

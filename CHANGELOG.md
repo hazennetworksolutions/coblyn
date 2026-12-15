@@ -21,6 +21,14 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.72 — 15 Dec 2026
+
+#### Changed
+- The Alpha Pioneer NFT is minted. On Gno.land mainnet it is Sinopia collection 2, `Coblyn Alpha Pioneer`: 7 tokens,
+  transferable, 5% royalty, each sent to the wallet that played the Alpha Season. Mint
+  `mR2b35fNIobKKkSEy1bSjNuj0zI9ijBCUb3bZaLIn2E=`, the last transfer `becpsLsUQ0Trpy6SzylFVRVDa5SfbBXdIKFam6uJ9iI=`.
+  The closing banner on testnet.coblyn.xyz now says so and links to the collection on gnoweb.
+
 ### 0.6.71 — 15 Dec 2026
 
 #### Added
