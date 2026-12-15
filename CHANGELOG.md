@@ -21,6 +21,13 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.73 — 15 Dec 2026
+
+#### Fixed
+- "Play Season 1 on mainnet" and the coblyn.xyz link in the closing banner open `https://coblyn.xyz/?s=1`. Until
+  today coblyn.xyz answered with a permanent redirect to the testnet, and a browser that had followed it kept
+  sending players back to testnet.coblyn.xyz.
+
 ### 0.6.72 — 15 Dec 2026
 
 #### Changed

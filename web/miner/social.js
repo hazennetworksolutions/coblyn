@@ -1,6 +1,6 @@
 // Sharing and reminders. Nothing here touches the farm or the chain.
 
-export const SITE = 'https://coblyn.xyz/'; // the apex: points at the testnet until mainnet
+export const SITE = 'https://coblyn.xyz/'; // the apex: the mainnet game (testnet.coblyn.xyz is the Onyx test site)
 
 // Share a short text with the game's link: the system share sheet where there is one (phones), else a
 // new X post in a new tab. Returns 'shared', 'x' or 'cancelled'.

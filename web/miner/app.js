@@ -560,6 +560,9 @@ function renderOpening() {
 // played the Alpha Season.
 const PIONEER_NOTE = 'Every Alpha Season player received the <b>Alpha Pioneer NFT</b> on Gno.land mainnet: one card, the same for all. ' +
   '<a href="https://gno.land/r/nym-sinopia000/sinopia/gallery:c/2" target="_blank" rel="noopener">See the collection</a>';
+// Until 15 Dec 2026 coblyn.xyz answered with a permanent redirect to the testnet, and browsers keep such a
+// redirect for a long time. A URL they never saw (with a query) always reaches the mainnet site.
+const MAINNET_URL = 'https://coblyn.xyz/?s=1';
 let haltKey = '';
 function renderHalt() {
   const live = ui.chainLive;
@@ -570,9 +573,9 @@ function renderHalt() {
   const el = $('haltBanner');
   if (!reason || ui.haltHidden) { el.hidden = true; el.innerHTML = ''; return; }
   const esc = (x) => x.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const text = esc(reason).replace(/\bcoblyn\.xyz\b/, '<a href="https://coblyn.xyz">coblyn.xyz</a>');
+  const text = esc(reason).replace(/\bcoblyn\.xyz\b/, `<a href="${MAINNET_URL}">coblyn.xyz</a>`);
   el.innerHTML = `<button class="hb-x" type="button" aria-label="Hide this notice">×</button><span class="hb-title">${esc(seasonName(live.season || 1))} closed</span><span class="hb-text">${text}</span>` +
-    (C.MAINNET ? '' : `<img class="hb-card" src="assets/alpha-pioneer.svg?v=1" width="1200" height="630" alt="The Alpha Pioneer NFT card: a gold medallion with the winter gnome and the gold alpha, titled Alpha Pioneer, Alpha Season, Winter 2026"><span class="hb-text">${PIONEER_NOTE}</span><a class="hb-go" href="https://coblyn.xyz">Play Season 1 on mainnet</a>`) +
+    (C.MAINNET ? '' : `<img class="hb-card" src="assets/alpha-pioneer.svg?v=1" width="1200" height="630" alt="The Alpha Pioneer NFT card: a gold medallion with the winter gnome and the gold alpha, titled Alpha Pioneer, Alpha Season, Winter 2026"><span class="hb-text">${PIONEER_NOTE}</span><a class="hb-go" href="${MAINNET_URL}">Play Season 1 on mainnet</a>`) +
     '<span class="hb-sub">Your guest farm keeps working here. Results recorded on chain stay as they are.</span>';
   el.hidden = false;
   el.querySelector('.hb-x').onclick = () => { ui.haltHidden = true; renderHalt(); };
