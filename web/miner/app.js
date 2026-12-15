@@ -970,7 +970,7 @@ function ocBulk(ids, label) {
 // The generator (badges.js, an exact copy of art/badges/badges.mjs) is loaded after the game starts;
 // cards are drawn in the browser, never minted. Every badge is a value threshold, on chain too.
 let B = null;
-import('./badges.js?v=7').then((m) => { m.setAlphaSeason(!C.MAINNET); B = m; if (ui.tab === 'farm') renderSide(); }).catch(() => {});
+import('./badges.js?v=8').then((m) => { m.setAlphaSeason(!C.MAINNET); B = m; if (ui.tab === 'farm') renderSide(); }).catch(() => {});
 const iconCache = new Map();
 function badgeIcon(tier, winter, size = 44) {
   if (!B || !tier) return '';

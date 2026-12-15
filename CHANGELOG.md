@@ -21,6 +21,12 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.75 — 15 Dec 2026
+
+#### Fixed
+- On mainnet, the colour share card's stats strip read "SEASON ALPHA" for Season 1. It now reads "SEASON 1"; the
+  testnet Alpha Season cards still read ALPHA. The strip now follows the same Alpha switch as the rest of the card.
+
 ### 0.6.74 — 15 Dec 2026
 
 - The "While you were away" dialog has a **Later** button next to Collect. A player can keep the pool and collect

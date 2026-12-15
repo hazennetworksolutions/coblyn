@@ -949,7 +949,7 @@ export function shareCardColourSVG({ tier, season, value, holder, winter = false
   s += el('rect', { class: 'stats', x: x0, y: sy, width: W, height: sh, rx: 12, fill: '#000000', 'fill-opacity': 0.2, stroke: c.season, 'stroke-opacity': 0.35, 'stroke-width': 1.5 });
   s += el('path', { d: `M${x0 + W / 3} ${sy + 16}V${sy + sh - 16}M${x0 + (2 * W) / 3} ${sy + 16}V${sy + sh - 16}`, stroke: c.season, 'stroke-opacity': 0.35, 'stroke-width': 1.5 });
   const cells = [
-    ['SEASON', Number(season) === 1 ? 'ALPHA' : String(season ?? '')],
+    ['SEASON', isAlpha(season) ? 'ALPHA' : String(season ?? '')],
     facility ? ['FACILITY', String(facility)] : ['DAYS', '1-28'],
     [SCORE_LABEL, formatScore(value ?? 0)],
   ];
