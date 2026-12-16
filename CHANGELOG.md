@@ -32,6 +32,13 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.80 — 16 Dec 2026
+
+#### Changed
+- A clearer share text, the hook first: "My Warehouse in Coblyn runs 46 GPUs ⛏️ Season 1 score: 600,004 · Bronze
+  badge. Can you beat it? Browser mining game on @_gnoland". The number is named as the season score (it read
+  "600,004 mined", with no unit), and a linked player's place is shown without the number of players.
+
 ### 0.6.79 — 16 Dec 2026
 
 #### Fixed

@@ -1041,8 +1041,8 @@ function shareText() {
   const cards = E.installed(st).length;
   const me = chain.addr && ui.chainMe && ui.chainMe.season === (st.season || 1) ? ui.chainMe : null;
   const b = me ? me.badge : E.badgeOf(st.value || 0)?.name;
-  const place = me && me.players ? ` I'm #${me.ahead + 1} of ${me.players} this season.` : '';
-  return `My ${room} runs ${cards} GPU${cards === 1 ? '' : 's'} in Coblyn: ${fmt(me ? me.projection : st.value || 0)} mined in ${alphaSeason(st.season || 1) ? 'the ' : ''}${seasonName(st.season || 1)}${b ? `, ${b} badge` : ''}.${place} A browser mining game on @_gnoland. Can you beat it?`;
+  const place = me && me.players ? ` · #${me.ahead + 1} this season` : ''; // the place only, no player count
+  return `My ${room} in Coblyn runs ${cards} GPU${cards === 1 ? '' : 's'} ⛏️ ${seasonName(st.season || 1)} score: ${fmt(me ? me.projection : st.value || 0)}${b ? ` · ${b} badge` : ''}${place}. Can you beat it? Browser mining game on @_gnoland`;
 }
 async function shareFarm() {
   const r = await S.share(shareText());
