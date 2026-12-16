@@ -2,8 +2,9 @@
 
 Every release of the site, with the date its tag was made. The git history of this repository starts at 0.6.60 (it was
 squashed into one commit before the repository went public); the dates below come from the release tags kept in the
-full history. The chain keeps its own dated record, independent of git; every hash below can be looked up on the Onyx indexer or
-any Onyx RPC (`tx` by hash), with the deployer `g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06` as the signer:
+full history. The chain keeps its own dated record, independent of git; every hash below can be looked up on the indexer or
+any RPC of its network (`tx` by hash). The first table is the Onyx testnet, where the Alpha Season ran, with the deployer
+`g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06` as the signer; the second is Gno.land mainnet:
 
 | Date | On-chain milestone (Onyx testnet) | Block · transaction hash |
 |---|---|---|
@@ -14,12 +15,30 @@ any Onyx RPC (`tx` by hash), with the deployer `g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w3
 | 1 Dec 2026 | `Start` of the Alpha Season scheduled on the main realm, for 3 Dec 15:00 UTC | 1549860 · `2/cAyhj8O2y2z6I64GsfLZ2noTCE9R69bSyUo3mdbUw=` |
 | 3 Dec 2026 | The Alpha Season opens on the main realm at 15:00 UTC, as scheduled by the `Start` above | (no transaction: the season clock) |
 | 8 Dec 2026 | Example realm Coblyn Tavern (`r/…/coblyn/tavern`), built on the season results | 1717125 · `Ofk3WuHaW7P9WR05SFpJd4MEv4msR7JTp/VbTW2m4HU=` |
-| live | The version the site is running | <https://testnet.coblyn.xyz/VERSION> |
+| 15 Dec 2026 | The Alpha Season closes at 10:00 UTC (`Halt`) | 1875095 · `2cuyvYce3WJ5xW9exVZrD3gY0Tg2vioPOMiai/+GstY=` |
+
+| Date | On-chain milestone (Gno.land mainnet, `gnoland-1`) | Block · transaction hash |
+|---|---|---|
+| 11 Dec 2026 | The name `nym-coblyn000` registered for the mainnet namespace | 2214060 · `IlH+OgnGHW9NPm3rGyZ6C02nU6XFB4wzgluO8Pkl7P4=` |
+| 11 Dec 2026 | Economy package, season realm and Coblyn Tavern uploaded | 2214129 · `L3RG8IfO49CuYYXts5OeNLqx4DoS6z3xPipZNy8reQE=`<br>2214137 · `OT5NiyhsX2LHuSKiQmQa+gq6+R/rgvKYyFXaWvWqc2M=`<br>2214141 · `9M2zneyJyW7yZhTJ+5qD/UW2/GQAoNrAbmQb/v00+0o=` |
+| 15 Dec 2026 | `Start` of Season 1, for 15 Dec 16:00 UTC | 2301172 · `+A/D1E0C5lbC5NHcB+Um22gbDFFzZaiZNh9C73MlKt8=` |
+| 15 Dec 2026 | The Alpha Pioneer NFT minted (Sinopia collection 2) and sent to every Alpha Season wallet | 2303985 · `mR2b35fNIobKKkSEy1bSjNuj0zI9ijBCUb3bZaLIn2E=`<br>2304003 · `becpsLsUQ0Trpy6SzylFVRVDa5SfbBXdIKFam6uJ9iI=` (last transfer) |
+| 15 Dec 2026 | The admin role handed to a dedicated key (`ProposeAdmin`, `AcceptAdmin`) | 2304200 · `sFlnP4V3d9cRuqdrBhnNlbG5qwxY5cehf+FSriwfAaY=`<br>2304203 · `DqtwSgg7mMx7TR0kvROHlVEeGkSi030cKLv+kxPE2fI=` |
+| 15 Dec 2026 | Season 1 opens at 16:00 UTC, as scheduled by the `Start` above | (no transaction: the season clock) |
+| live | The version the site is running | <https://coblyn.xyz/VERSION> |
 
 Two dates split the list: the Gnome Tavern hackathon opened on **23 Nov 2026**, and this repository became public on
 GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
+
+### 0.6.77 — 16 Dec 2026
+
+#### Changed
+- README for Gno.land mainnet: Season 1 first, with its realm, the mainnet deployment table, the admin handover and
+  the Alpha Pioneer NFT; the Onyx deployment and the Alpha Season stay as their own table. The player check, the
+  Tavern links and the first-Collect steps point at mainnet; the demo video link is the mainnet cut.
+- The on-chain record at the top of this file has a mainnet table next to the Onyx one.
 
 ### 0.6.76 — 16 Dec 2026
 

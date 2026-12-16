@@ -4,8 +4,8 @@
     <img src="art/brand/logo/coblyn-lockup-dark.svg" alt="Coblyn" width="360">
   </picture>
 </p>
-<p align="center"><b>▶ <a href="https://youtu.be/2sM2kTatRbQ">Watch the demo video</a></b> (2 min)</p>
-<p align="center"><b><a href="https://coblyn.xyz/">Play now</a></b> (free, no wallet) · <b><a href="https://coblyn.xyz/?demo">Jury demo</a></b> · <a href="https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2">Season page on Onyx</a></p>
+<p align="center"><b>▶ <a href="https://www.youtube.com/watch?v=tziMZ7S19T8">Watch the demo video</a></b> (2 min)</p>
+<p align="center"><b><a href="https://coblyn.xyz/">Play now</a></b> (free as a guest) · <b><a href="https://coblyn.xyz/?demo">Jury demo</a></b> · <a href="https://gno.land/r/nym-coblyn000/coblyn/miner/v2">Season 1 on Gno.land mainnet</a></p>
 
 <p align="center"><b>A gnome crew builds your GPU-mining farm, from a bedroom to an Arctic hall. You play free in the browser; a Gno realm replays every move and records your score.</b></p>
 
@@ -15,20 +15,21 @@
 
 | | |
 |---|---|
-| **Alpha Season** | **Live** on the Onyx testnet, 3 Dec 15:00 UTC → 31 Dec 15:00 UTC · realm [`r/g1jz6j9…/coblyn/miner/v2`](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2) |
+| **Season 1** | **Live on Gno.land mainnet** (`gnoland-1`), 15 Dec 2026 16:00 UTC → 12 Jan 2027 16:00 UTC · realm [`gno.land/r/nym-coblyn000/coblyn/miner/v2`](https://gno.land/r/nym-coblyn000/coblyn/miner/v2) |
+| Alpha Season | Onyx testnet, 3–15 Dec 2026, closed by the realm's own `Halt`. Every Alpha Season wallet received the [Alpha Pioneer NFT](https://gno.land/r/nym-sinopia000/sinopia/gallery:c/2), minted and sent on mainnet |
 | Jury demo | <https://coblyn.xyz/?demo>: a full farm in any room, jumps to the next halving and the season end; nothing saved or signed |
-| Tests | 128 Gno tests: 107 unit tests, 11 gas file tests and 6 rejection file tests for the game, 4 for the Tavern example; 35/35 mutants killed; 413 golden vectors shared by the JS and Gno economies; CI against gno v1.8.0 |
+| Tests | 128 Gno tests: 107 unit tests, 11 gas file tests and 6 rejection file tests for the game, 4 for the Tavern example; 35/35 mutants killed; 413 golden vectors shared by the JS and Gno economies; CI against gno v1.8.0, and the mainnet copy passes them on v1.8.1 |
 | Code | Gno 2,543 lines (package) + 1,275 (realm). Client: plain ES modules and three.js, no build step |
-| Releases | 79 since 14 Nov 2026, dated in [`CHANGELOG.md`](CHANGELOG.md); on-chain milestones listed there by block and tx hash |
+| Releases | 89 since 14 Nov 2026, dated in [`CHANGELOG.md`](CHANGELOG.md); on-chain milestones listed there by block and tx hash |
 
 ## For judges: evidence per criterion
 
 | Criterion | What you can check, and where |
 |---|---|
-| **Technical** | The realm replays every logged move at block time with a one-to-one Gno port of the game's economy ([`realms/p/miner/v2`](realms/p/miner/v2)); 413 golden vectors check the JavaScript and Gno economies against each other: of 12,513 compared numbers, 91.3% match bit for bit and the largest difference is 1.1e-14 (the test allows 1e-9 relative). 128 Gno tests and 35/35 mutants killed run in CI on every push, against gno v1.8.0 (the version Onyx runs). `node tools/verify-player.mjs g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap` replays a live player's 40 transactions and reports `MATCH: 306 compared values agree, all bit-exact` (10 Dec 2026). |
-| **User appeal** | [Play now](https://coblyn.xyz/): free, no wallet, a farm in seconds. Six rooms, 16 card models, daily events and offers, tasks with streaks, 27 achievements, a season leaderboard and share cards; a phone layout and three graphics levels. |
-| **Creativity** | A score the chain computes: the browser plays instantly, the realm re-runs the moves and keeps the result. Badges are fixed thresholds that no admin or other account can change, and other realms build on the results: [Coblyn Tavern](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/tavern) gives every badge holder a title, read live from the season realm. |
-| **Docs & demo** | [2-minute video](https://youtu.be/2sM2kTatRbQ) · [jury demo](https://coblyn.xyz/?demo) (every room, the next halving and the season end, nothing signed) · [season page on Onyx](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2) · [design notes](docs/design.md) · every release and on-chain milestone in [`CHANGELOG.md`](CHANGELOG.md). |
+| **Technical** | The realm replays every logged move at block time with a one-to-one Gno port of the game's economy ([`realms/p/miner/v2`](realms/p/miner/v2)); 413 golden vectors check the JavaScript and Gno economies against each other: of 12,513 compared numbers, 91.3% match bit for bit and the largest difference is 1.1e-14 (the test allows 1e-9 relative). 128 Gno tests and 35/35 mutants killed run in CI on every push, against gno v1.8.0; the mainnet copy passes them on v1.8.1. `node tools/verify-player.mjs --network mainnet g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap` replays a player's mainnet transactions and reports `MATCH: 44 compared values agree, all bit-exact` (16 Dec 2026). |
+| **User appeal** | [Play now](https://coblyn.xyz/): free as a guest, no wallet, a farm in seconds. Six rooms, 16 card models, daily events and offers, tasks with streaks, 27 achievements, a season leaderboard and share cards, and a live farm monitor in every room; a phone layout and three graphics levels. |
+| **Creativity** | A score the chain computes: the browser plays instantly, the realm re-runs the moves and keeps the result. Badges are fixed thresholds that no admin or other account can change, and other realms build on the results: [Coblyn Tavern](https://gno.land/r/nym-coblyn000/coblyn/tavern) gives every badge holder a title, read live from the season realm. The Alpha Season ended in a reward minted and sent on mainnet: the [Alpha Pioneer NFT](https://gno.land/r/nym-sinopia000/sinopia/gallery:c/2). |
+| **Docs & demo** | [2-minute video](https://www.youtube.com/watch?v=tziMZ7S19T8) · [jury demo](https://coblyn.xyz/?demo) (every room, the next halving and the season end, nothing signed) · [Season 1 page on mainnet](https://gno.land/r/nym-coblyn000/coblyn/miner/v2) · [design notes](docs/design.md) · every release and on-chain milestone in [`CHANGELOG.md`](CHANGELOG.md). |
 
 **Why Gno.** The rules are Gno code that anyone can read on chain, and the realm runs them itself: a Collect replays
 each move at block time, so a score is a result the chain computed, not a number a client reported. The economy is a
@@ -64,14 +65,29 @@ flowchart LR
 Every move is replayed or skipped by rule, and every Collect is bounded: 500 moves, 20,000 bytes, 2,000 card ids.
 The full rules are below.
 
-| Deployed on Onyx | Block | Transaction hash |
+| On Gno.land mainnet (`gnoland-1`) | Block | Transaction hash |
+|---|---|---|
+| Name `nym-coblyn000` registered | 2214060 | `IlH+OgnGHW9NPm3rGyZ6C02nU6XFB4wzgluO8Pkl7P4=` |
+| Package `p/nym-coblyn000/coblyn/miner/v2` | 2214129 | `L3RG8IfO49CuYYXts5OeNLqx4DoS6z3xPipZNy8reQE=` |
+| Realm `r/nym-coblyn000/coblyn/miner/v2` | 2214137 | `OT5NiyhsX2LHuSKiQmQa+gq6+R/rgvKYyFXaWvWqc2M=` |
+| Example realm `r/nym-coblyn000/coblyn/tavern` | 2214141 | `9M2zneyJyW7yZhTJ+5qD/UW2/GQAoNrAbmQb/v00+0o=` |
+| `Start` of Season 1 | 2301172 | `+A/D1E0C5lbC5NHcB+Um22gbDFFzZaiZNh9C73MlKt8=` |
+| Alpha Pioneer NFT minted (Sinopia collection 2) | 2303985 | `mR2b35fNIobKKkSEy1bSjNuj0zI9ijBCUb3bZaLIn2E=` |
+| Alpha Pioneer NFT, last transfer to its wallet | 2304003 | `becpsLsUQ0Trpy6SzylFVRVDa5SfbBXdIKFam6uJ9iI=` |
+| Admin handover: `ProposeAdmin` | 2304200 | `sFlnP4V3d9cRuqdrBhnNlbG5qwxY5cehf+FSriwfAaY=` |
+| Admin handover: `AcceptAdmin` | 2304203 | `DqtwSgg7mMx7TR0kvROHlVEeGkSi030cKLv+kxPE2fI=` |
+
+The mainnet code is the Onyx code with the namespace as the only change (`tools/mainnet-stage.sh`). Deployer
+`g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06`; since block 2304203 the admin is a dedicated key,
+`g19snsregxd5cv5pdd2msmwlaw0v7dlvkatc38ue`.
+
+| On Onyx (`onyx-1`), the Alpha Season | Block | Transaction hash |
 |---|---|---|
 | Package `p/…/coblyn/miner/v2` | 1399270 | `0nn0DMCaOSptUuDAUPjRC5/91wJSbI5FnqIc68zcHmw=` |
 | Realm `r/…/coblyn/miner/v2` | 1399274 | `0LMLFza/91YmaE/6TijMtEIXmV9BfhW9arRxCYB11cY=` |
 | `Start` of the Alpha Season | 1549860 | `2/cAyhj8O2y2z6I64GsfLZ2noTCE9R69bSyUo3mdbUw=` |
 | Example realm `r/…/coblyn/tavern` | 1717125 | `Ofk3WuHaW7P9WR05SFpJd4MEv4msR7JTp/VbTW2m4HU=` |
-
-Deployer and admin: `g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06`.
+| Alpha Season closed (`Halt`) | 1875095 | `2cuyvYce3WJ5xW9exVZrD3gY0Tg2vioPOMiai/+GstY=` |
 
 ### What the realm guarantees
 
@@ -88,19 +104,20 @@ Deployer and admin: `g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06`.
 - **Bounded work.** Each Collect is bounded (500 moves, 20,000 bytes, 2,000 card ids) and a malformed log changes
   nothing.
 
-**Next for the realm.** Mainnet brings anti-bot rules on top of the replay. Realm v3 adds Sapphire and Diamond
+**Next for the realm.** Anti-bot rules on top of the replay. Realm v3 adds Sapphire and Diamond
 counters that keep season reads cheap as seasons grow, settle steps that split at day and halving boundaries, and Collects
 that can carry a long backlog in parts.
 
 ### Verify a player yourself
 
 ```bash
-node tools/verify-player.mjs g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap
-# MATCH: 306 compared values agree, all bit-exact.   (10 Dec 2026; the count grows with the player's history)
+node tools/verify-player.mjs --network mainnet g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap
+# MATCH: 44 compared values agree, all bit-exact.   (16 Dec 2026; the count grows with the player's history)
 ```
 
-The script reads a player's transactions from the Onyx indexer, replays them with `web/miner/economy.js` and compares
-every value with the realm's state. Read-only, Node 20+, no packages; CI runs its `--self-test` on every push.
+The script reads a player's transactions from the indexer (mainnet with `--network mainnet`, Onyx by default),
+replays them with `web/miner/economy.js` and compares every value with the realm's state. Read-only, Node 20+, no
+packages; CI runs its `--self-test` on every push.
 
 ### What has been checked
 
@@ -148,14 +165,14 @@ Read functions `State`, `PlayerSeason`, `SeasonResult`, `Season` and `Render`; e
 `applied`, `skipped`, `projection`), `SeasonStart`, `SeasonEnd`, `SeasonFinal`. The economy package is pure and can
 be imported.
 
-**Example: [Coblyn Tavern](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/tavern)** ([`realms/r/tavern`](realms/r/tavern),
-live on Onyx) imports the season realm, reads `PlayerSeason` and gives every badge a tavern title, from Mug Washer
+**Example: [Coblyn Tavern](https://gno.land/r/nym-coblyn000/coblyn/tavern)** ([`realms/r/tavern`](realms/r/tavern),
+live on mainnet) imports the season realm, reads `PlayerSeason` and gives every badge a tavern title, from Mug Washer
 (Copper) to Tavern Legend (Diamond). Badge holders sign its wall with `Sign`. It writes nothing to Coblyn and keeps no
 copy of its data, so every title is read live. Look up any player at
-[`…/coblyn/tavern:<address>`](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/tavern:g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap).
+[`…/coblyn/tavern:<address>`](https://gno.land/r/nym-coblyn000/coblyn/tavern:g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap).
 
 ```go
-import miner "gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2"
+import miner "gno.land/r/nym-coblyn000/coblyn/miner/v2"
 
 js := miner.PlayerSeason(addr) // {"season":1,"projection":138074,"badge":"Copper","final":false,…}
 ```
@@ -163,14 +180,16 @@ js := miner.PlayerSeason(addr) // {"season":1,"projection":138074,"badge":"Coppe
 ## For players
 
 Guest mode starts in seconds with no wallet. A How to play tour, a Next goal card, daily tasks with streaks, trophies,
-27 achievements, a season leaderboard and share cards give every session a goal. Three graphics levels and a phone
-layout keep it running on ordinary devices.
+27 achievements, a season leaderboard and share cards give every session a goal. The screens in every room are a live
+farm monitor: hashrate, every rig, wallet, pool, the next halving and the chain status; click the bedroom monitor for a
+close-up. Three graphics levels and a phone layout keep it running on ordinary devices.
 
 ![An Arctic Hall full of rigs, the market on the right](docs/img/screenshot-arctic.jpg)
 
 Badges come from a deterministic SVG generator (`art/badges/`): no randomness, no clock. The images meant for minting
-are 1.8–8.7 KB and pass the on-chain SVG safety rules of Sinopia (`node art/badges/check.mjs`). Alpha Season badges
-carry a gold α seal.
+are 1.8–8.7 KB and pass the on-chain SVG safety rules of Sinopia (`node art/badges/check.mjs`). Season 1 on mainnet
+has plain badges; the Alpha Season ones carry a gold α seal. The Alpha Pioneer card went through the same path and is
+minted on mainnet: one card, the same for every Alpha Season wallet, a transferable GRC721 collection on Sinopia.
 
 ![A Diamond badge card from the Alpha Season with the gold alpha seal](docs/img/badge-alpha.jpg)
 
@@ -178,13 +197,14 @@ carry a gold α seal.
 
 Steps 1 and 2 set up a wallet once. From step 3, the first on-chain Collect takes about a minute and a half:
 
-1. Install [Adena](https://adena.app), create a wallet and switch it to Onyx (`onyx-1`).
-2. Get free test GNOT at <https://faucet.gno.land> (Join needs about 0.6 GNOT, mostly a storage deposit).
+1. Install [Adena](https://adena.app), create a wallet and keep it on Gno.land mainnet (`gnoland-1`).
+2. Hold a little GNOT: `Join` takes about 0.6 GNOT (mostly a storage deposit) and each Collect a small fee.
 3. Open <https://coblyn.xyz>, press **Guest ▾ → Play on Gno.land → Connect Adena** and sign `Join`.
 4. Buy a card in the Market, press **Collect** and sign. The realm replays your move; your score, place and badge
-   show in the profile, on the [season page](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/miner/v2) and in the
-   [tavern](https://onyx.testnets.gno.land/r/g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06/coblyn/tavern).
-5. Check it yourself: `node tools/verify-player.mjs <your address>`.
+   show in the profile, on the [season page](https://gno.land/r/nym-coblyn000/coblyn/miner/v2) and in the [tavern](https://gno.land/r/nym-coblyn000/coblyn/tavern).
+5. Check it yourself: `node tools/verify-player.mjs --network mainnet <your address>`.
+
+The Onyx test site stays at <https://testnet.coblyn.xyz>, with free test GNOT from <https://faucet.gno.land>.
 
 Run locally: `python3 tools/devserver.py 5181 web`, then open <http://localhost:5181/miner/>.
 
@@ -200,12 +220,14 @@ Run locally: `python3 tools/devserver.py 5181 web`, then open <http://localhost:
 | 3 Dec 2026 | **Alpha Season live** (`Start` at block 1549860) |
 | 8 Dec 2026 | Coblyn Tavern, an example realm built on the season results (block 1717125) |
 | 9–10 Dec 2026 | Mutation testing (35/35 mutants killed) and file tests of what the chain rejects |
+| 11 Dec 2026 | **Gno.land mainnet:** package, season realm and Tavern under `nym-coblyn000` (blocks 2214129–2214141) |
+| 15 Dec 2026 | Alpha Season closed on Onyx (`Halt`, block 1875095); **Alpha Pioneer NFT minted and sent on mainnet** (block 2303985); admin handed to a dedicated key (block 2304203); **Season 1 live on mainnet** at 16:00 UTC |
+| 16 Dec 2026 | Live farm monitor in every room |
 
 ## Roadmap
 
-Mainnet with a new season every 28 days · season badges minted as soulbound NFTs through Sinopia, our generative-art
-platform on Gno.land, which already supports non-transferable collections · multisig admin · anti-bot rules for
-mainnet · more rooms and card series.
+A new season every 28 days · Season 1 badges minted as NFTs through Sinopia, our generative-art platform on Gno.land,
+which already minted the Alpha Pioneer card · multisig admin · anti-bot rules · more rooms and card series.
 
 ## Repository
 
@@ -221,7 +243,7 @@ mainnet · more rooms and card series.
 
 [three.js](https://threejs.org) r170 (MIT, vendored in `web/miner/vendor/three/` with its [`LICENSE`](web/miner/vendor/three/LICENSE)),
 [Barlow](https://fonts.google.com/specimen/Barlow) and [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono)
-(SIL OFL 1.1), [Adena](https://adena.app) and [Gno](https://github.com/gnolang/gno) v1.8.0 (not bundled).
+(SIL OFL 1.1), [Adena](https://adena.app) and [Gno](https://github.com/gnolang/gno) v1.8.0 and v1.8.1 (not bundled).
 
 Source code: [Apache License 2.0](LICENSE), see [`NOTICE`](NOTICE). The Coblyn name and logo and the image files in
 `art/brand/`, `web/miner/assets/`, `docs/img/` and `art/badges/out/` are all rights reserved by Hazen Network
