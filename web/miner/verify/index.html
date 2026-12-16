@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verify a player · Coblyn</title>
+<meta name="description" content="No wallet needed: pick a Coblyn player and watch your browser replay their on-chain moves with the game's own code, then compare every value with what the Gno.land realm stores.">
+<meta name="theme-color" content="#16191d">
+<link rel="canonical" href="https://coblyn.xyz/verify/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Coblyn">
+<meta property="og:title" content="Verify a player · Coblyn">
+<meta property="og:description" content="Replay a player's on-chain moves in your browser and compare every value with the Gno.land realm. No wallet needed.">
+<meta property="og:url" content="https://coblyn.xyz/verify/">
+<meta property="og:image" content="https://coblyn.xyz/assets/og.jpg?v=4">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://coblyn.xyz/assets/og.jpg?v=4">
+<link rel="icon" href="../assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="verify.css?v=1">
+</head>
+<body>
+<main class="vf">
+  <header class="vf-top">
+    <a class="vf-home" href="../"><img src="../assets/coblyn-symbol.svg" alt="" width="34" height="34"><span>Coblyn</span></a>
+    <a class="vf-play" href="../">Play</a>
+  </header>
+
+  <section class="vf-hero">
+    <p class="vf-kicker">No wallet · read-only · 30 seconds</p>
+    <h1>Check the chain's replay</h1>
+    <p class="vf-lead">Pick a player and press <b>Replay</b>. Your browser reads their Join and Collect transactions from Gno.land, replays every move with the game's own economy code, and compares each value with what the realm stores.</p>
+  </section>
+
+  <section class="vf-card">
+    <div class="vf-net" role="radiogroup" aria-label="Network">
+      <button type="button" role="radio" data-net="mainnet" aria-checked="true">Season 1 · Gno.land mainnet</button>
+      <button type="button" role="radio" data-net="onyx" aria-checked="false">Alpha Season · Onyx testnet</button>
+    </div>
+    <label class="vf-label" for="addr">Player address</label>
+    <div class="vf-row">
+      <input id="addr" type="text" spellcheck="false" autocomplete="off" inputmode="latin" placeholder="g1…">
+      <button type="button" id="replay" class="vf-primary">Replay</button>
+    </div>
+    <p class="vf-hint" id="hint">Filled in with an example player. Paste any address, or <button type="button" id="loadPlayers" class="vf-link">load the players with a farm on chain</button>.</p>
+    <ul class="vf-players" id="players" hidden></ul>
+  </section>
+
+  <section class="vf-card" id="runCard" hidden>
+    <ol class="vf-steps" id="steps"></ol>
+    <div class="vf-result" id="result" hidden></div>
+    <div id="farm"></div>
+    <details class="vf-details" id="txDetails" hidden>
+      <summary>Every transaction, as replayed</summary>
+      <div class="vf-scroll"><table class="vf-table" id="txTable"></table></div>
+    </details>
+    <details class="vf-details" id="diffDetails" hidden open>
+      <summary>Values that differ</summary>
+      <div class="vf-scroll"><table class="vf-table" id="diffTable"></table></div>
+    </details>
+  </section>
+
+  <section class="vf-card vf-self">
+    <h2>Run the query yourself</h2>
+    <p>The same check from a terminal, with the repository's own script (Node 20+, no packages):</p>
+    <pre class="vf-code" id="cliCmd"></pre>
+    <p>The realm's raw answer for this player, straight from an RPC node:</p>
+    <pre class="vf-code" id="curlCmd"></pre>
+    <p class="vf-links" id="selfLinks"></p>
+  </section>
+
+  <section class="vf-how">
+    <h2>What is compared</h2>
+    <ul>
+      <li><b>Every Join and Collect event:</b> the season, the projected score and, for a Collect, how many logged moves the realm applied and skipped.</li>
+      <li><b>The whole stored farm</b> (<code>State</code>): wallet, mined BLK, value, rooms, rigs, every card and its overclock, monitoring window, offers taken, season history.</li>
+      <li><b>The season result</b> (<code>PlayerSeason</code>): season, score, badge, final.</li>
+    </ul>
+    <p>Numbers must be equal; a float may differ only in the last bits (within 1e-9 relative), as the economy runs in JavaScript here and in Gno in the realm. The replay code is <a href="https://github.com/hazennetworksolutions/coblyn/blob/main/web/miner/verify-core.js" target="_blank" rel="noopener">verify-core.js</a>, shared with <code>tools/verify-player.mjs</code>.</p>
+  </section>
+
+  <footer class="vf-foot">Built on <a href="https://gno.land" target="_blank" rel="noopener">gno.land</a> by <a href="https://hazennetworksolutions.com/" target="_blank" rel="noopener">Hazen Network Solutions</a> · <a href="https://github.com/hazennetworksolutions/coblyn" target="_blank" rel="noopener">Source</a></footer>
+</main>
+<script type="module" src="verify.js?v=1"></script>
+</body>
+</html>

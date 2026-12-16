@@ -1698,7 +1698,7 @@ function renderDemoBar() {
   bar.innerHTML = `<span class="demo-tag">DEMO</span><span class="demo-note">nothing is saved or sent on-chain</span>
     <span class="demo-rooms">${E.ROOMS.map((r, i) => `<button class="ghost small" data-room="${i}" aria-pressed="${st.room === i}" title="${r.name}, filled with rigs">${r.name.replace(' Farm', '')}</button>`).join('')}</span>
     <button class="ghost small" data-jump="halving">Next halving</button><button class="ghost small" data-jump="end">Season end</button>
-    <button class="ghost small" data-jump="fast" aria-pressed="${speed > 1}">Time ×600</button><a class="demo-exit" href="./">Exit demo</a>${matchMedia('(max-width: 760px)').matches ? toggle : ''}`;
+    <button class="ghost small" data-jump="fast" aria-pressed="${speed > 1}">Time ×600</button><a class="demo-verify" href="verify/">Verify a player on chain ↗</a><a class="demo-exit" href="./">Exit demo</a>${matchMedia('(max-width: 760px)').matches ? toggle : ''}`;
 }
 if (JURY) {
   const bar = document.createElement('div');

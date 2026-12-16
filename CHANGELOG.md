@@ -32,6 +32,23 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.81 — 17 Dec 2026
+
+#### Added
+- **Verify a player** at <https://coblyn.xyz/verify/>, no wallet needed. Pick a player (an example is filled in, the
+  players with a farm load from the indexer on request) and press Replay: the browser reads their Join and Collect
+  transactions, reads each block's time, replays every logged move with the game's own economy code and compares
+  every value with the realm's `State`, `PlayerSeason` and Join/Collect events, then shows MATCH with the number of
+  values, or each value that differs. Season 1 on mainnet and the Alpha Season on Onyx. The chain is read only when
+  a button is pressed. "Run the query yourself" gives the CLI command, the raw `vm/qeval` query and the realm pages.
+- Links to it: under the side panel ("No wallet? Check the chain's replay in 30 seconds"), in the jury demo bar and
+  at the top of the README. The sitemap lists it.
+
+#### Changed
+- The replay and the comparison moved from `tools/verify-player.mjs` to `web/miner/verify-core.js`, shared by the
+  CLI and the page; the CLI's output and self-test are unchanged. Block times can be read from a list of RPC nodes
+  (ours first, Gno's public node as the fallback).
+
 ### 0.6.80 — 16 Dec 2026
 
 #### Changed
