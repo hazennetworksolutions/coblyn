@@ -69,24 +69,9 @@ export class Props {
       lines.forEach((l, k) => g.fillText(l, w / 2, h / 2 + (k - (lines.length - 1) / 2) * h * 0.4, w * 0.9));
     }), { glow });
   }
+  // the live farm monitor (screen.js), shared with every screen in the room
   dashboard() {
-    return this.tm('dash', () => tex(512, 300, (g, w, h) => {
-      g.fillStyle = '#0d1117';
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = '#f2a23a';
-      g.font = '600 20px monospace';
-      g.fillText('FARM · HASHRATE', 16, 30);
-      const r = rng(7);
-      for (const [y0, c] of [[120, '#6fbf8e'], [200, '#86a9d6']]) {
-        g.strokeStyle = c;
-        g.lineWidth = 3;
-        g.beginPath();
-        for (let x = 0; x <= 30; x++) g.lineTo(16 + x * 16, y0 - r() * 50);
-        g.stroke();
-      }
-      g.fillStyle = '#6fbf8e';
-      for (let k = 0; k < 8; k++) g.fillRect(16 + k * 60, 250, 44, 30 - r() * 20);
-    }), { glow: 0.6 });
+    return this.sc.mat.screen;
   }
   // Retail graphics-card boxes: one atlas texture with four designs (one per card series) and every
   // face mapped to its own region: printed sleeve on top (card illustration and series name), side

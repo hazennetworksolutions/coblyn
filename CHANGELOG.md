@@ -21,6 +21,20 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.76 — 16 Dec 2026
+
+#### Added
+- A live farm monitor (`web/miner/screen.js`). The screens in the rooms now show the player's own farm, redrawn
+  every second: hashrate with its last minutes as a line, BLK per hour, every rig with its cards (mining, idle or
+  empty), wallet, pool, the next halving, the season day and the network. A status line shows the chain side: a
+  guest farm, a linked farm in sync, or the number of actions waiting for Collect. The desk monitors, laptops and
+  the wall screens of the Warehouse and the Data Center show the same live screen.
+- The bedroom monitor is interactive. Hovering it brightens the screen; a click brings the camera to it, and a
+  second click opens the chain section of the Facility tab. View, or a double click elsewhere, goes back.
+
+#### Changed
+- The bedroom monitor is a slim, wide screen on an aluminium stand, with a soft amber backlight on the wall.
+
 ### 0.6.75 — 15 Dec 2026
 
 #### Fixed

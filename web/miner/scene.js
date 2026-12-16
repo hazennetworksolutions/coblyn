@@ -15,7 +15,8 @@ import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils
 import { ROOMS, card } from './economy.js?v=4';
 import { makeMaterials, gpuModel, rigModel, cableGeometry } from './models.js?v=4';
 import { Gnome, figurine, makeParcel, setCardboard } from './gnome.js?v=4';
-import { Props } from './props.js?v=5';
+import { Props } from './props.js?v=6';
+import { FarmScreen } from './screen.js?v=1';
 
 const MOBILE = matchMedia('(max-width: 760px)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
 RectAreaLightUniformsLib.init();
@@ -239,34 +240,6 @@ const T = {
     g.fillText('HASHRATE', 22, 36);
     g.fillStyle = '#f2a23a';
     g.fillText('BLK', w - 80, 36);
-  }),
-  // gnoweb-like page showing a realm's Render output (our own drawing, no official logo).
-  gnoweb: () => canvasTex(1024, 600, (g, w, h) => {
-    // dark theme: easier to read than a white page once the screen glows (emissive + bloom)
-    g.scale(2, 2);
-    const W = w / 2;
-    g.fillStyle = '#16191d';
-    g.fillRect(0, 0, W, h / 2);
-    g.fillStyle = '#202429';
-    g.fillRect(0, 0, W, 38);
-    g.fillStyle = '#0d1117';
-    g.fillRect(14, 8, W - 28, 22);
-    g.fillStyle = '#9c978c';
-    g.font = '500 15px monospace';
-    g.fillText('/r/coblyn:rigs', 24, 24);
-    g.fillStyle = '#ede7db';
-    g.font = '700 30px sans-serif';
-    g.fillText('# Coblyn', 24, 80);
-    g.font = '400 17px monospace';
-    const rows = [['rig', 'cards', 'MH/s'], ['01', '4/4', '1,284'], ['02', '6/6', '3,950'], ['03', '5/6', '2,610']];
-    rows.forEach((row, k) => {
-      g.fillStyle = k ? '#cfc9bd' : '#9c978c';
-      row.forEach((c, j) => g.fillText(c, 24 + j * 140, 122 + k * 30));
-      g.fillStyle = '#3a4148';
-      g.fillRect(24, 130 + k * 30, W - 48, 1);
-    });
-    g.fillStyle = '#6fbf8e';
-    g.fillText('status: mining ✓', 24, 266);
   }),
   // Code poster: a Gno realm snippet.
   code: () => canvasTex(360, 480, (g, w, h) => {
@@ -650,6 +623,12 @@ export class Scene {
     };
     const decal = hazenDecal();
     this.mat.hazenDecal = new THREE.MeshStandardMaterial({ map: decal, transparent: true, roughness: 0.5, depthWrite: false });
+    // the live farm monitor (screen.js): one texture on every screen in every room
+    this.farmScreen = new FarmScreen();
+    const st = this.farmScreen.texture;
+    this.mat.screen = new THREE.MeshStandardMaterial({ map: st, emissive: 0xffffff, emissiveMap: st, emissiveIntensity: 0.4, roughness: 0.3 });
+    this.screenMesh = null; // the bedroom monitor's screen: hover and click
+    this.screenFocus = null; // camera position of the monitor close-up
     this.pickMap = [];
     this.props = new Props(this);
     this.batched = []; // merged geometries of the current room (disposed on a rebuild)
@@ -661,10 +640,34 @@ export class Scene {
     canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
     canvas.addEventListener('pointerup', (e) => {
       if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+      // the bedroom monitor: the first click brings the camera to it, the next one opens the chain section
+      const sh = this.screenHit(e.clientX, e.clientY);
+      const ch = sh && this.hitAt(e.clientX, e.clientY);
+      if (sh && (!ch || sh.distance < ch.distance)) {
+        // still on the screen (the player has not orbited away since the close-up)
+        if (this.screenFocus && !this.fly && this.camera.position.distanceTo(this.screenFocus) < 0.08) this.onScreen?.();
+        else this.focusScreen();
+        return;
+      }
       this.pick(e.clientX, e.clientY);
+    });
+    // hover on the monitor: pointer cursor and a brighter screen (mouse only; throttled to one raycast a frame)
+    let hoverAt = null;
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      if (!hoverAt) requestAnimationFrame(() => {
+        const on = !!this.screenHit(hoverAt[0], hoverAt[1]);
+        if (on !== this.screenHover) {
+          this.screenHover = on;
+          canvas.style.cursor = on ? 'pointer' : '';
+        }
+        hoverAt = null;
+      });
+      hoverAt = [e.clientX, e.clientY];
     });
     // double click / double tap: fly to the rig under the pointer, or back to the whole room
     canvas.addEventListener('dblclick', (e) => {
+      if (this.screenHit(e.clientX, e.clientY)) return; // the monitor has its own clicks
       const hit = this.hitAt(e.clientX, e.clientY);
       if (hit) this.focusRig(this.rigNear(hit.point));
       else this.resetView();
@@ -896,7 +899,57 @@ export class Scene {
     this.fly = { p0: this.camera.position.clone(), t0: this.controls.target.clone(), p1: p.clone(), t1: t.clone(), t: 0, dur };
   }
   resetView() {
+    this.screenFocus = null;
+    this.farmScreen.fast = false;
     if (this.home) this.flyTo(this.home.p, this.home.t);
+  }
+  // Soft glow for the monitor backlight (radial falloff; its opacity breathes in frame()).
+  haloMat() {
+    if (!this.mat.halo) {
+      const map = canvasTex(256, 160, (g, w, h) => {
+        const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+        r.addColorStop(0, 'rgba(255,255,255,1)');
+        r.addColorStop(0.35, 'rgba(255,255,255,0.55)');
+        r.addColorStop(0.7, 'rgba(255,255,255,0.15)');
+        r.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = r;
+        g.fillRect(0, 0, w, h);
+      }, [1, 1], false);
+      this.mat.halo = new THREE.MeshBasicMaterial({ map, color: 0xf2a23a, transparent: true, opacity: 0.42, depthWrite: false, toneMapped: false });
+    }
+    return this.mat.halo;
+  }
+  // Live farm monitor: data from the app (hud), redrawn at most once a second.
+  setScreen(info) {
+    if (!document.hidden) this.farmScreen.set(info);
+  }
+  screenHit(x, y) {
+    if (!this.screenMesh || !this.screenMesh.parent) return null;
+    const r = this.canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+    this.raycaster.setFromCamera(ndc, this.camera);
+    return this.raycaster.intersectObject(this.screenMesh, false)[0] ?? null;
+  }
+  // Close-up of the bedroom monitor: the screen fills most of the view, seen a little from above.
+  focusScreen() {
+    const m = this.screenMesh;
+    if (!m) return;
+    m.updateMatrixWorld(true);
+    const c = new THREE.Vector3();
+    m.getWorldPosition(c);
+    const q = new THREE.Quaternion();
+    m.getWorldQuaternion(q);
+    const n = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
+    n.y = 0.26;
+    n.normalize();
+    const half = Math.tan((this.camera.fov * Math.PI) / 360);
+    const fitW = 0.46 / (half * Math.min(this.camera.aspect, 1.9)); // the screen is 0.76 m wide, a margin around it
+    const fitH = 0.29 / half;
+    const dist = Math.max(fitW, fitH, this.controls.minDistance + 0.05);
+    const p = c.clone().addScaledVector(n, dist);
+    this.screenFocus = p; // where the close-up puts the camera
+    this.farmScreen.fast = true;
+    this.flyTo(p, c);
   }
   // Close-up of one rig, seen from the current side.
   focusRig(k) {
@@ -934,6 +987,9 @@ export class Scene {
     this.settleUntil = performance.now() + 2500; // new meshes compile: auto quality waits
     this.measured = false;
     this.roomIndex = i;
+    this.screenMesh = this.halo = this.screenFocus = null; // the bedroom monitor is built again if this is the bedroom
+    this.screenHover = false;
+    this.canvas.style.cursor = '';
     for (const o of [...this.world.children]) this.world.remove(o);
     for (const g of this.batched) g.dispose();
     this.batched = [];
@@ -1518,18 +1574,30 @@ export class Scene {
     part('desk').add(this.rbox(this.mat.wood, 1.9, 0.04, 0.78, 0.01, -0.45, 0.745, zb + 0.42));
     for (const x of [-1.35, 0.45]) for (const z of [zb + 0.1, zb + 0.74]) part('desk').add(this.box(this.mat.black, 0.04, 0.725, 0.04, x, 0.3625, z));
     part('desk').add(this.rbox(this.mat.woodDark, 0.42, 0.55, 0.6, 0.01, 0.2, 0.45, zb + 0.4)); // drawer unit
-    // monitor, keyboard, mug
-    const web = T.gnoweb();
-    // one group turned towards the room: the frame has a chin under the screen for the Hazen logo
+    // monitor: a slim, wide screen on an aluminium stand (16 Dec 2026), the live farm monitor on it
+    // (screen.js), a soft backlight on the wall behind it; the chin keeps the Hazen logo
     const mon = new THREE.Group();
-    mon.position.set(0.155, 0, zb + 0.165);
+    mon.position.set(0.1, 0, zb + 0.17);
     mon.rotation.y = -0.15;
     part('monitor').add(mon);
-    const screen = this.box(new THREE.MeshStandardMaterial({ map: web, emissive: 0xffffff, emissiveMap: web, emissiveIntensity: 0.32, roughness: 0.3 }), 0.62, 0.36, 0.015, 0, 1.09, 0.012);
-    mon.add(screen, this.box(this.mat.black, 0.66, 0.44, 0.03, 0, 1.065, 0));
-    part('monitor').add(this.box(this.mat.black, 0.05, 0.22, 0.05, 0.15, 0.885, zb + 0.15), this.box(this.mat.black, 0.22, 0.015, 0.16, 0.15, 0.7725, zb + 0.18));
+    const panel = this.mat.screenPanel ??= new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.35, metalness: 0.6 });
+    const alu = this.mat.alu ??= new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.32, metalness: 0.9 });
+    mon.add(this.rbox(panel, 0.79, 0.465, 0.016, 0.006, 0, 1.1, 0)); // the panel: 1 cm bezels, a 2.5 cm chin
+    const screen = this.mesh(new THREE.PlaneGeometry(0.764, 0.43), this.mat.screen, 0, 1.1075, 0.0105, 0, false); // 2.5 mm off the panel face (closer flickers)
+    screen.userData.name = 'screen';
+    mon.add(screen);
+    this.screenMesh = screen;
+    mon.add(this.rbox(panel, 0.36, 0.24, 0.03, 0.01, 0, 1.08, -0.02)); // back housing
+    const neck = this.rbox(alu, 0.05, 0.3, 0.016, 0.006, 0, 0.935, -0.042);
+    neck.rotation.x = 0.1; // the top leans into the housing, the foot sits behind
+    mon.add(neck, this.rbox(alu, 0.27, 0.008, 0.17, 0.004, 0, 0.769, -0.02)); // neck and a thin round-cornered foot
+    mon.add(this.mesh(new THREE.PlaneGeometry(0.018, 0.018), this.mat.hazenDecal, 0, 0.88, 0.0105, 0, false)); // logo on the chin
+    // backlight: a soft amber glow on the wall behind the monitor, slowly breathing (frame())
+    const halo = this.mesh(new THREE.PlaneGeometry(1.9, 1.15), this.haloMat(), 0.1, 1.1, zb + 0.012, 0, false);
+    halo.userData.name = 'backlight';
+    part('monitor').add(halo);
+    this.halo = halo;
     part('keyboard').add(this.rbox(this.mat.black, 0.44, 0.02, 0.14, 0.006, 0.15, 0.775, zb + 0.44));
-    mon.add(this.mesh(new THREE.PlaneGeometry(0.032, 0.032), this.mat.hazenDecal, 0, 0.877, 0.018, 0, false)); // logo on the chin, 3 mm off the frame face
     // mug with a Hazen logo wrapped around its side (a curved strip that follows the taper, not a flat card)
     part('mug').add(this.cyl(this.mat.white, 0.04, 0.035, 0.1, 0.42, 0.815, zb + 0.45));
     const arc = 1.1; // radians of the logo around the mug, centred on the side facing the room
@@ -1693,9 +1761,8 @@ export class Scene {
     this.spin.push({ obj: blades, axis: 'x', speed: 3 });
     part('code poster').add(this.mesh(new THREE.PlaneGeometry(1.2, 1.6), new THREE.MeshStandardMaterial({ map: T.code(), roughness: 0.5 }), -2.6, 2.6, zb + 0.02, 0, false));
     part('mural').add(this.mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshStandardMaterial({ map: gnomeMural('GNOMES AT WORK'), transparent: true, roughness: 0.9 }), 0.2, 2.75, zb + 0.03, 0, false));
-    const wweb = T.gnoweb();
     part('web screen').add(this.box(this.mat.black, 1.3, 0.78, 0.05, 2.2, 2.75, zb + 0.03));
-    part('web screen').add(this.mesh(new THREE.PlaneGeometry(1.2, 0.7), new THREE.MeshStandardMaterial({ map: wweb, emissive: 0xffffff, emissiveMap: wweb, emissiveIntensity: 0.45 }), 2.2, 2.75, zb + 0.06, 0, false));
+    part('web screen').add(this.mesh(new THREE.PlaneGeometry(1.22, 0.69), this.mat.screen, 2.2, 2.75, zb + 0.06, 0, false)); // the live farm monitor
     // fire extinguisher
     part('extinguisher').add(this.cyl(this.mat.red, 0.08, 0.08, 0.5, -L.w / 2 + 0.15, 0.6, 1.8), this.box(this.mat.white, 0.02, 0.3, 0.3, -L.w / 2 + 0.02, 1.4, 1.8));
     // high-bay ceiling lamps
@@ -1743,9 +1810,8 @@ export class Scene {
       const x = -L.w / 2 + 0.75 + k * 0.82;
       part(`cabinet ${k}`).add(this.mesh(new THREE.PlaneGeometry(0.11, 0.11), this.mat.hazenDecal, x, 1.95, zb + 1.272, 0, false));
     }
-    const dweb = T.gnoweb();
     part('web screen').add(this.box(this.mat.black, 1.5, 0.9, 0.05, 3.2, 3.0, zb + 0.03));
-    part('web screen').add(this.mesh(new THREE.PlaneGeometry(1.4, 0.8), new THREE.MeshStandardMaterial({ map: dweb, emissive: 0xffffff, emissiveMap: dweb, emissiveIntensity: 0.45 }), 3.2, 3.0, zb + 0.06, 0, false));
+    part('web screen').add(this.mesh(new THREE.PlaneGeometry(1.42, 0.8), this.mat.screen, 3.2, 3.0, zb + 0.06, 0, false)); // the live farm monitor
     const dfig = figurine('classic');
     dfig.scale.setScalar(0.3);
     dfig.position.set(-L.w / 2 + 0.6, 2.013, 2.2); // standing on the CRAC unit
@@ -2124,6 +2190,8 @@ export class Scene {
     this.time += dt;
     if (this.rotors) this.updateRotors(dt);
     this.mat.rgb.map.offset.x = (this.time * 0.22) % 1; // RGB colours flow (all cards in sync)
+    if (this.halo?.parent) this.mat.halo.opacity = 0.34 + 0.12 * Math.sin(this.time * 0.6); // the amber backlight breathes
+    this.mat.screen.emissiveIntensity = this.screenHover ? 0.58 : 0.4;
     if (!this.frozen) this.step(dt); // frozen: test screenshots of one moment
     for (const s of this.spin) s.obj.rotation[s.axis] += dt * s.speed;
     for (const b of this.blink) b.obj.visible = Math.sin(this.time * b.rate + b.phase) > -0.3;

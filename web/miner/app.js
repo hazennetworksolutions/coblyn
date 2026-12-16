@@ -2,7 +2,7 @@
 // All player-facing text and code comments are English.
 import './storage.js?v=4'; // first: moves saves from the old key prefix before anything reads storage
 import * as E from './economy.js?v=4';
-import { Scene } from './scene.js?v=11';
+import { Scene } from './scene.js?v=12';
 import { sound } from './sound.js?v=5';
 
 import * as C from './chain.js?v=8';
@@ -106,6 +106,7 @@ const scene = new Scene($('scene'), (p) => {
 });
 scene.sfx = (name) => sound.play(name);
 $('viewReset').addEventListener('click', () => scene.resetView());
+scene.onScreen = () => openChainSection(); // a click on the monitor once the camera is on it
 // audio starts on the first gesture (browser rule); the toggles live under the side panel
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => sound.unlock(), { passive: true });
 function renderAudio() {
@@ -625,6 +626,40 @@ function hud() {
   // network line: under the Market strip; the halving countdown also under the season clock
   ui.halvingIn = dur(left);
   ui.seasonDay = `day ${Math.min(E.NET.seasonDays, Math.floor(d) + 1)}/${E.NET.seasonDays}`;
+  // the live farm monitor in the scene (screen.js): the same numbers as the HUD
+  scene.setScreen({
+    room: E.ROOMS[st.room].name,
+    season: seasonName(st.season || 1),
+    hash: r.hash,
+    hashText: fmt(r.hash),
+    net: r.net,
+    netText: fmt(Math.abs(r.net)),
+    walletText: fmt(st.wallet),
+    poolText: fmt(st.pool),
+    halvingText: dur(left),
+    dayText: `Day ${Math.min(E.NET.seasonDays, Math.floor(d) + 1)}/${E.NET.seasonDays}`,
+    cards: st.rigs.reduce((n, rig) => n + rig.filter(Boolean).length, 0),
+    cardsOn: r.on.size,
+    rigs: st.rigs.map((rig) => {
+      let filled = 0;
+      let on = 0;
+      let mh = 0;
+      for (const id of rig) {
+        if (!id) continue;
+        filled++;
+        if (r.on.has(id)) { on++; mh += E.cardStats(st.cards[id]).mh; }
+      }
+      return { slots: rig.length, filled, on, mhText: fmt(mh) };
+    }),
+    network: [
+      ['Block reward', `${fmt(r.R * E.DISPLAY_SCALE)} BLK`],
+      ['Network', `${nf1.format((r.N * E.DISPLAY_SCALE) / 1e3)} GH/s`],
+      ['BLK value', `×${nf1.format(E.valueIndex(d))}`],
+    ],
+    idle: E.stopped(st, t),
+    linked: !!chain.addr,
+    waiting: chain.addr ? chain.log.length : 0,
+  });
   ui.netLine = `Block reward <b>${fmt(r.R * E.DISPLAY_SCALE)} BLK</b> · halving in <b>${dur(left)}</b> · network <b>${nf1.format((r.N * E.DISPLAY_SCALE) / 1e3)} GH/s</b> · BLK value <b>×${nf1.format(E.valueIndex(d))}</b>` +
     (r.boost > 1.001 ? ` · <span class="warn">newcomer boost ×${nf1.format(r.boost)}</span>` : '');
   if ($('netLine')) $('netLine').innerHTML = ui.netLine;
