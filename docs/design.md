@@ -503,7 +503,7 @@ The game's name is **Coblyn**: in Welsh folklore, a mine spirit that knocks to s
 
 **Domain (2026-11-23, v0.6.19–v0.6.20):** The site was at `https://coblyn.hazennetworksolutions.com`.
 
-**Domain (2026-12):** The testnet game moves to `https://testnet.coblyn.xyz`; `coblyn.xyz` and `www.coblyn.xyz` redirect to it until mainnet, when the apex serves mainnet. The old address redirects there too (301, path and query kept). Browser storage belongs to an address, so guest farms, unsent moves and streaks saved on the old address do not carry over; on-chain farms reload from the realm.
+**Domain (2026-12):** The testnet game moves to `https://testnet.coblyn.xyz`; `coblyn.xyz` and `www.coblyn.xyz` redirect to it until mainnet, when the apex serves mainnet. Since 15 Dec 2026 (v0.6.71) `https://coblyn.xyz` plays Season 1 on Gno.land mainnet and `testnet.coblyn.xyz` stays the Onyx test site; both serve the same release. The old address redirects there too (301, path and query kept). Browser storage belongs to an address, so guest farms, unsent moves and streaks saved on the old address do not carry over; on-chain farms reload from the realm.
 - Server: a separate Let's Encrypt certificate (valid until 2027-02-21) and its own 443 block in nginx.
 - Share tags, canonical and the post-release check in Actions (`SITE_HOST`) use this domain.
 - The release script on the server checks this domain and the page title. The site root on the server keeps its internal name.
@@ -1333,7 +1333,7 @@ Deploying to Onyx requires ~21 GNOT (deposit + gas) in the account.
 
 - **Place in the ranking.** `eco.Ladder` now counts results below Pearl by badge band (`band`, Copper … Topaz); `Place(v)` gives how many results are ahead of a result (`ahead`) and those sharing the same place (`tied`). At Pearl and above the histogram is exact and the place is a single rank; below, the place is a range the size of the badge band. `players`, `ahead`, `tied` were added to the `PlayerSeason` JSON; the player's Render page shows "place #37 of 214" ("#41–86" in a band). In the game, "Your place #37 of 214" in the chain section and under the season clock. The query is free; Join/Collect gas did not change (local chain: Join 15.5M, empty Collect 15.9M), the season record grew by a few hundred bytes.
 - **Faucet and balance.** Before Join the wallet balance is read (`bank/balances`); if it is less than 0.6 GNOT the Join is not sent, and the chain section shows the balance and a faucet.gno.land link (Faucet Hub lists the onyx-1 faucet). An "insufficient funds" error on Join and Collect also points to the faucet.
-- **View on chain.** "View on chain" in the connected player's chain section: the realm's player page on gnoweb (`onyx.testnets.gno.land/r/…/miner/v1:<adres>`).
+- **View on chain.** "View on chain" in the connected player's chain section: the realm's player page on gnoweb (then `onyx.testnets.gno.land/r/…/miner/v1:<adres>`; today the page of the network the game plays, on mainnet `gno.land/r/nym-coblyn000/coblyn/miner/v2:<address>`).
 - **The currency name stayed BLK.**
 
 Game transactions (real `gasUsed`):

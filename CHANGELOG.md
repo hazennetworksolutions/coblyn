@@ -32,6 +32,14 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.78 — 16 Dec 2026
+
+#### Changed
+- Links across the repository point at mainnet: the design notes say that coblyn.xyz plays Season 1 on Gno.land
+  mainnet since 15 Dec and that "View on chain" opens the realm page of the network the game plays; the sitemap date
+  is today. The demo video link is the mainnet cut everywhere (https://www.youtube.com/watch?v=tziMZ7S19T8). Onyx
+  links stay where they describe the Alpha Season or configure the Onyx test site.
+
 ### 0.6.77 — 16 Dec 2026
 
 #### Changed
