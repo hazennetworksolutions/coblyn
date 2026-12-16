@@ -32,6 +32,14 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.79 — 16 Dec 2026
+
+#### Fixed
+- Shared farms on X now get the Coblyn card. The share text said "on Gno.land", which X turns into a link and can
+  build the post's card from (a player's post showed the gno.land card). It now names the account, "on @_gnoland",
+  which is no link, so coblyn.xyz is the only link and gives the card. It also reads "in Season 1" (it said
+  "in the Season 1"); the Onyx test site keeps "in the Alpha Season".
+
 ### 0.6.78 — 16 Dec 2026
 
 #### Changed

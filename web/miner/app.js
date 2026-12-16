@@ -1034,13 +1034,15 @@ function achievementSection() {
 }
 
 // ---------- share ----------
+// X turns a bare "Gno.land" into a link and may build the post's card from it instead of coblyn.xyz: the
+// account handle is no link, so the card stays Coblyn's (16 Dec 2026, a player's post showed the gno.land card).
 function shareText() {
   const room = E.ROOMS[st.room].name;
   const cards = E.installed(st).length;
   const me = chain.addr && ui.chainMe && ui.chainMe.season === (st.season || 1) ? ui.chainMe : null;
   const b = me ? me.badge : E.badgeOf(st.value || 0)?.name;
   const place = me && me.players ? ` I'm #${me.ahead + 1} of ${me.players} this season.` : '';
-  return `My ${room} runs ${cards} GPU${cards === 1 ? '' : 's'} in Coblyn: ${fmt(me ? me.projection : st.value || 0)} mined in the ${seasonName(st.season || 1)}${b ? `, ${b} badge` : ''}.${place} A browser mining game on Gno.land. Can you beat it?`;
+  return `My ${room} runs ${cards} GPU${cards === 1 ? '' : 's'} in Coblyn: ${fmt(me ? me.projection : st.value || 0)} mined in ${alphaSeason(st.season || 1) ? 'the ' : ''}${seasonName(st.season || 1)}${b ? `, ${b} badge` : ''}.${place} A browser mining game on @_gnoland. Can you beat it?`;
 }
 async function shareFarm() {
   const r = await S.share(shareText());
