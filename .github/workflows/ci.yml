@@ -2,7 +2,7 @@ name: CI
 
 # Runs on every push to main and on pull requests, and before every deploy (deploy.yml calls it).
 # - JS: syntax, economy simulation, golden vectors in sync with economy.js, site build, badge art check.
-# - Gno: the economy package and the realms, against gno v1.8.0 (the version Onyx runs).
+# - Gno: the economy package and the realms, against gno v1.9.0 (the version Gno.land mainnet runs since 15 Dec 2026).
 # - Mutants: tools/mutants.mjs breaks one rule at a time; the Gno tests must catch every one.
 on:
   push:
@@ -47,7 +47,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: gnolang/gno
-          ref: v1.8.0
+          ref: v1.9.0
           path: gno-src
       - uses: actions/setup-go@v5
         with:
@@ -64,7 +64,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: gnolang/gno
-          ref: v1.8.0
+          ref: v1.9.0
           path: gno-src
       - uses: actions/setup-go@v5
         with:

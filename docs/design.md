@@ -1329,6 +1329,14 @@ Deploying to Onyx requires ~21 GNOT (deposit + gas) in the account.
 
 **Re-measurement with gno v1.8.0 (2026-11-19).** Onyx moved to v1.8.0-rc.1 (the v1.8.0 tag is the same commit, fc79041). All tests pass on v1.8.0, logic unchanged; only the filetest gas values changed (mostly ±1%, the 500-action worst case +10%, z7−z5 557M). CI is now pinned to v1.8.0. On a local v1.8.0 chain (gnodev, same rehearsal key): economy package 133.1M gas + 152,765 B, realm 68.0M + 52,311 B, Start 7.7M, Join 15.5M, empty Collect 15.7–15.9M (1 card) and 24.2M (80 cards), daily Collect 80 cards 39.1M. The client's estimate remains valid unchanged.
 
+**Re-measurement with gno v1.9.0 (2026-12-17).** Gno.land mainnet moved to v1.9.0 on 15 Dec 2026 (from block
+2,300,801; tag commit fc88fda). All tests pass on v1.9.0 with the logic and every expected output unchanged; only the
+gas of the realm's nine gas-checked filetests moved, by at most 0.003 % (z1 Start 1,715,084 → 1,714,540, z2 Join
+4,517,510 → 4,517,489, z3 500 actions 463,630,315 → 463,630,847, z5 787,108,265 → 787,129,811, z6 810,033,795 →
+810,055,894, z7 1,346,038,922 → 1,346,061,021, z8 796,444,664 → 796,466,783, z9 base 520,869,577 → 520,870,016, z9
+cut 534,455,099 → 534,455,558); storage is the same. CI is now pinned to v1.9.0. On mainnet, every Join and Collect
+since the upgrade succeeded (Join 15.2–16.9M gas, Collect 15.9–21.0M), with the gas Adena asks for at 1.1 × the gas used.
+
 ### Pre-launch: ranking, faucet, chain connection (2026-11-19, v0.6.9)
 
 - **Place in the ranking.** `eco.Ladder` now counts results below Pearl by badge band (`band`, Copper … Topaz); `Place(v)` gives how many results are ahead of a result (`ahead`) and those sharing the same place (`tied`). At Pearl and above the histogram is exact and the place is a single rank; below, the place is a range the size of the badge band. `players`, `ahead`, `tied` were added to the `PlayerSeason` JSON; the player's Render page shows "place #37 of 214" ("#41–86" in a band). In the game, "Your place #37 of 214" in the chain section and under the season clock. The query is free; Join/Collect gas did not change (local chain: Join 15.5M, empty Collect 15.9M), the season record grew by a few hundred bytes.

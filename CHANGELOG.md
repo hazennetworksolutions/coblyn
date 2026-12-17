@@ -32,6 +32,16 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.85 — 17 Dec 2026
+
+#### Changed
+- CI runs the Gno tests and the mutation testing against gno v1.9.0 (tag commit fc88fda), the version Gno.land
+  mainnet runs since 15 Dec 2026. Every test passes with the logic and every expected output unchanged, and 35/35
+  mutants are still killed. Only the gas of the realm's nine gas-checked filetests moved, by at most 0.003 %
+  (z1 Start −544, z2 Join −21, z3 500 actions +532, z5 +21,546, z6 +22,099, z7 +22,099, z8 +22,119, z9 base +439,
+  z9 cut +459); storage is unchanged. The realm and package sources are untouched (the deployed code stays as it is).
+  The README and the design notes name v1.9.0.
+
 ### 0.6.84 — 17 Dec 2026
 
 #### Fixed

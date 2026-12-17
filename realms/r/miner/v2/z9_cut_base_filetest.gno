@@ -28,4 +28,4 @@ func main(cur realm) {
 // players 1000 counted 1000 pearlPlus 1000
 
 // Gas:
-// 520869577
+// 520870016

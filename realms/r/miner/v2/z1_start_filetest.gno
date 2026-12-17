@@ -19,4 +19,4 @@ func main(cur realm) {
 // {"start":1234567890000,"season":1,"seasonStart":1234567890000,"seasonEnd":1236987090000,"day":1,"players":0,"rules":2,"halted":false,"haltReason":"","successor":""}
 
 // Gas:
-// 1715084
+// 1714540
