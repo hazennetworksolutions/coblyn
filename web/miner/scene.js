@@ -15,7 +15,7 @@ import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils
 import { ROOMS, card } from './economy.js?v=4';
 import { makeMaterials, gpuModel, rigModel, cableGeometry } from './models.js?v=4';
 import { Gnome, figurine, makeParcel, setCardboard } from './gnome.js?v=4';
-import { Props } from './props.js?v=6';
+import { Props } from './props.js?v=7';
 import { FarmScreen } from './screen.js?v=1';
 
 const MOBILE = matchMedia('(max-width: 760px)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
@@ -1042,6 +1042,89 @@ export class Scene {
     this.trophyList = list;
     this.placeTrophies();
   }
+  // "Old friends": two of the crew side by side, shot once with the real gnome models (an offscreen render at
+  // 2x, scaled down for smooth edges) and printed as an old photo: warm sepia, grain, a soft vignette, a white
+  // border and a handwritten caption. One small canvas texture, made the first time a shelf is built.
+  friendsPhoto() {
+    if (this.friendsTex) return this.friendsTex;
+    const PW = 224;
+    const PH = 240;
+    const rt = new THREE.WebGLRenderTarget(PW * 2, PH * 2);
+    const sc = new THREE.Scene();
+    sc.background = new THREE.Color(0xc9b48e);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshStandardMaterial({ color: 0x8a7556, roughness: 1 }));
+    floor.rotation.x = -Math.PI / 2;
+    sc.add(floor, new THREE.HemisphereLight(0xfff2dc, 0x6b5a44, 1.8));
+    const key = new THREE.DirectionalLight(0xffe2b8, 2.4);
+    key.position.set(1.2, 2.5, 3);
+    sc.add(key);
+    const a = new Gnome({ tunic: 0x2f5d8a });
+    const b = new Gnome({ tunic: 0xd9692a, beard: 0xd8d2c8 });
+    a.setHat('classic');
+    b.setHat('Copper');
+    a.root.position.set(-0.13, 0, 0);
+    b.root.position.set(0.13, 0, 0);
+    a.root.rotation.set(0, 0.18, -0.05); // turned a little to each other and leaning in, shoulder to shoulder
+    b.root.rotation.set(0, -0.18, 0.05);
+    sc.add(a.root, b.root);
+    a.root.updateMatrixWorld(true);
+    b.root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(a.body).union(new THREE.Box3().setFromObject(b.body)); // the gnomes, not their floor shadow
+    const ctr = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const cam = new THREE.PerspectiveCamera(30, PW / PH, 0.05, 30);
+    const dist = Math.max(size.y * 0.56, size.x * 0.62 * (PH / PW)) / Math.tan((15 * Math.PI) / 180);
+    cam.position.set(ctr.x, ctr.y + size.y * 0.08, ctr.z + dist);
+    cam.lookAt(ctr.x, ctr.y - size.y * 0.02, ctr.z);
+    const r = this.renderer;
+    const prev = r.getRenderTarget();
+    r.setRenderTarget(rt);
+    r.render(sc, cam);
+    const px = new Uint8Array(PW * 2 * PH * 2 * 4);
+    r.readRenderTargetPixels(rt, 0, 0, PW * 2, PH * 2, px);
+    r.setRenderTarget(prev);
+    rt.dispose();
+    // the render is linear: to sRGB, flipped (GL rows run bottom up), then aged
+    const big = document.createElement('canvas');
+    big.width = PW * 2;
+    big.height = PH * 2;
+    const bg = big.getContext('2d');
+    const img = bg.createImageData(PW * 2, PH * 2);
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let y = 0; y < PH * 2; y++) {
+      for (let x = 0; x < PW * 2; x++) {
+        const i = ((PH * 2 - 1 - y) * PW * 2 + x) * 4;
+        const o = (y * PW * 2 + x) * 4;
+        const [R, G, B] = [0, 1, 2].map((k) => 255 * Math.min(1, Math.pow(px[i + k] / 255, 1 / 2.2)));
+        const sr = 0.393 * R + 0.769 * G + 0.189 * B;
+        const sg = 0.349 * R + 0.686 * G + 0.168 * B;
+        const sb = 0.272 * R + 0.534 * G + 0.131 * B;
+        const n = (rnd() - 0.5) * 18;
+        img.data[o] = Math.min(255, R * 0.35 + sr * 0.65 + n);
+        img.data[o + 1] = Math.min(255, G * 0.35 + sg * 0.65 + n);
+        img.data[o + 2] = Math.min(255, B * 0.35 + sb * 0.65 + n);
+        img.data[o + 3] = 255;
+      }
+    }
+    bg.putImageData(img, 0, 0);
+    this.friendsTex = canvasTex(256, 312, (g, w, h) => {
+      g.fillStyle = '#f3eee2';
+      g.fillRect(0, 0, w, h);
+      g.drawImage(big, 16, 16, PW, PH);
+      const v = g.createRadialGradient(16 + PW / 2, 16 + PH / 2, PH * 0.3, 16 + PW / 2, 16 + PH / 2, PH * 0.75);
+      v.addColorStop(0, 'rgba(60,40,20,0)');
+      v.addColorStop(1, 'rgba(60,40,20,0.45)');
+      g.fillStyle = v;
+      g.fillRect(16, 16, PW, PH);
+      g.fillStyle = '#4a3d2e';
+      g.font = 'italic 600 24px Georgia, "Times New Roman", serif';
+      g.textAlign = 'center';
+      g.fillText('old friends', w / 2, h - 22);
+    }, [1, 1]);
+    this.friendsTex.wrapS = this.friendsTex.wrapT = THREE.ClampToEdgeWrapping;
+    return this.friendsTex;
+  }
   placeTrophies() {
     if (this.trophyGroup) {
       this.world.remove(this.trophyGroup);
@@ -1050,7 +1133,7 @@ export class Scene {
     }
     const list = this.trophyList || [];
     const at = TROPHY_AT[ROOMS[this.roomIndex]?.key];
-    if (!list.length || !at) return;
+    if (!at) return; // the shelf is always there: the old friends' photo stands on it, trophies join it
     this.trophyMats ??= new Map();
     const M = (color, metal = 0.85, rough = 0.28, glow = 0) => {
       const k = `${color}:${metal}:${rough}:${glow}`;
@@ -1070,8 +1153,24 @@ export class Scene {
     const wood = M(0x5b3b24, 0, 0.7);
     add(new THREE.BoxGeometry(W, 0.03, 0.2), wood, 0, 0, 0.1);
     for (const x of [-W / 2 + 0.08, W / 2 - 0.08]) add(new THREE.BoxGeometry(0.025, 0.1, 0.12), M(0x2a2d33, 0.6, 0.5), x, -0.065, 0.06);
+    // the photo frame at the right end: two of the crew, old friends (friendsPhoto)
+    const FRAME = 0.2;
+    const fr = new THREE.Group();
+    fr.position.set(W / 2 - FRAME / 2, 0.015, 0.1);
+    fr.rotation.set(-0.14, -0.12, 0); // leaning back on its stand, turned a little into the room
+    const fw = 0.12;
+    const fh = 0.148;
+    const fm = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, 0.012), wood);
+    fm.position.y = fh / 2;
+    const photo = new THREE.Mesh(new THREE.PlaneGeometry(fw - 0.018, fh - 0.018), (this.friendsMat ??= new THREE.MeshStandardMaterial({ map: this.friendsPhoto(), roughness: 0.45 })));
+    photo.position.set(0, fh / 2, 0.0085); // 2.5 mm off the frame face
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.1, 0.006), wood);
+    stand.position.set(0, 0.05, -0.03);
+    stand.rotation.x = 0.45;
+    fr.add(fm, photo, stand);
+    g.add(fr);
     const n = list.length;
-    const gap = W / Math.max(n, 1);
+    const gap = (W - FRAME) / Math.max(n, 1);
     list.forEach((t, k) => {
       const x = -W / 2 + gap * (k + 0.5);
       const y = 0.015;
@@ -1410,7 +1509,7 @@ export class Scene {
         P.breakerPanel(room, 1.15, 1.45, zb, 0.95, 0.95);
         P.repairKit(room, 2.32, 0.925, -2.2, 0);
         P.campChair(room, -0.6, 0.55, PI + 0.3);
-        P.coolerLaptop(room, -0.05, 0.4, PI - 0.2);
+        P.coolerLaptop(room, -1.85, -0.55, 0.8); // front left, off the gnome's path, its screen (the live farm monitor) to the room
         P.shopVac(room, 3.0, -1.55);
         P.whiteboard(room, -1.75, 0.6, 0.7);
         break;

@@ -934,11 +934,38 @@ export class Props {
     return this.mesh(room, geo, mat, 0, 0, 0, true);
   }
   // Inline duct fan (a short cylinder along x) on a bracket.
+  // The open end (+x) draws the room's hot air in: a dark throat, a spinning impeller, a wire guard.
   ductFan(room, x, y, z, r = 0.13, len = 0.3) {
     const g = this.group(room, x, z, 0, y);
     this.H(g, this.m(0x3d434a, 0.45, 0.6), r, len, 0, 0, 0, 'x', 16);
     for (const s of [-1, 1]) this.H(g, this.m(0x15171a, 0.6), r * 1.06, 0.03, s * (len / 2 - 0.02), 0, 0, 'x', 16, false);
     this.B(g, this.m(0x15171a, 0.6), 0.1, 0.03, 0.03, 0, r + 0.015, 0, false); // power box
+    const e = len / 2;
+    this.H(g, this.m(0x08090b, 0.9), r * 0.93, 0.004, e + 0.002, 0, 0, 'x', 20, false); // the dark throat over the end cap
+    const blades = new THREE.Group();
+    blades.position.x = e + 0.008;
+    const bm = this.m(0x6b7178, 0.45, 0.6);
+    for (let k = 0; k < 5; k++) {
+      const arm = new THREE.Group();
+      arm.rotation.x = (k / 5) * Math.PI * 2;
+      const b = this.B(arm, bm, 0.004, r * 0.62, r * 0.42, 0, r * 0.45, 0, false);
+      b.rotation.y = 0.5; // blade pitch
+      blades.add(arm);
+    }
+    this.H(blades, this.m(0x2a2d33, 0.5, 0.5), r * 0.2, 0.012, 0, 0, 0, 'x', 14, false); // hub
+    g.add(blades);
+    this.sc.spin.push({ obj: blades, axis: 'x', speed: 14 });
+    // wire guard: two rings and four spokes, in front of the impeller
+    const wire = this.m(0x9aa0a6, 0.4, 0.8);
+    for (const rr of [r * 0.92, r * 0.62, r * 0.32]) {
+      const ring = this.mesh(g, new THREE.TorusGeometry(rr, 0.004, 5, 28), wire, e + 0.02, 0, 0, false);
+      ring.rotation.y = Math.PI / 2;
+    }
+    for (let k = 0; k < 4; k++) {
+      const sp = this.B(g, wire, 0.006, r * 1.84, 0.006, e + 0.02, 0, 0, false);
+      sp.rotation.x = (k / 4) * Math.PI;
+    }
+    this.H(g, wire, r * 0.1, 0.008, e + 0.022, 0, 0, 'x', 10, false); // guard centre
     return g;
   }
   // Round vent cut in a wall or door (facing +x by default: on the -x side wall).
@@ -1002,12 +1029,38 @@ export class Props {
     this.R(g, this.m(0xe9e6df, 0.5), 0.5, 0.04, 0.34, 0.015, 0, 0.36, 0, false); // lid
     const black = this.m(0x15171a, 0.5, 0.3);
     this.R(g, black, 0.32, 0.015, 0.22, 0.005, 0, 0.3875, 0.02, false);
+    // keyboard deck: a key grid and a trackpad, so it reads as a laptop from across the room
+    const deck = this.tm('laptopDeck', () => tex(512, 352, (c, w, h) => {
+      c.fillStyle = '#1d2024';
+      c.fillRect(0, 0, w, h);
+      const rows = [14, 14, 13, 12, 11];
+      const kw = (w - 48) / 14.5;
+      rows.forEach((n, k) => {
+        const y = 22 + k * 36;
+        const off = (14 - n) * kw * 0.5;
+        for (let i = 0; i < n; i++) {
+          c.fillStyle = '#0c0d0f';
+          c.fillRect(24 + off + i * kw + 2, y, kw - 4, 30);
+          c.fillStyle = 'rgba(242,162,58,0.22)'; // a little backlight under the keys
+          c.fillRect(24 + off + i * kw + 2, y + 28, kw - 4, 2);
+        }
+      });
+      c.fillStyle = '#0c0d0f';
+      c.fillRect(24 + kw * 3.5, 22 + 5 * 36, kw * 7, 28); // space bar
+      c.fillStyle = '#2a2e33';
+      c.fillRect(w / 2 - 84, 238, 168, 96); // trackpad
+      c.strokeStyle = '#3a4048';
+      c.lineWidth = 2;
+      c.strokeRect(w / 2 - 84, 238, 168, 96);
+    }));
+    this.plane(g, deck, 0.3, 0.205, 0, 0.3955, 0.025).rotation.x = -Math.PI / 2; // 0.5 mm over the deck
     const lid = new THREE.Group();
     lid.position.set(0, 0.395, -0.09);
     lid.rotation.x = -0.3;
     g.add(lid);
     this.B(lid, black, 0.32, 0.21, 0.01, 0, 0.105, 0, false);
     this.plane(lid, this.dashboard(), 0.29, 0.18, 0, 0.105, 0.0055);
+    this.C(g, black, 0.006, 0.006, 0.3, 0, 0.398, -0.088, 8, false).rotation.z = Math.PI / 2; // hinge
     return g;
   }
   // Shop vacuum (for dusting the cards).

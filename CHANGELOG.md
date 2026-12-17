@@ -32,6 +32,18 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.82 — 17 Dec 2026
+
+#### Added
+- An "old friends" photo on the trophy shelf: two of the crew side by side, shot with the game's own gnome models and
+  printed as an old photo (sepia, a white border, a handwritten caption). The shelf now stands in every room from
+  the start, with the photo; trophies join it as they are earned.
+
+#### Changed
+- The garage's duct fan shows its open end: a dark throat, a spinning impeller and a wire guard.
+- The garage laptop has a keyboard deck (keys with a faint backlight, a trackpad) and a hinge, and it moved to the
+  front left of the room, its screen (the live farm monitor) to the camera.
+
 ### 0.6.81 — 17 Dec 2026
 
 #### Added
