@@ -2,7 +2,7 @@
 // All player-facing text and code comments are English.
 import './storage.js?v=4'; // first: moves saves from the old key prefix before anything reads storage
 import * as E from './economy.js?v=4';
-import { Scene } from './scene.js?v=16';
+import { Scene } from './scene.js?v=17';
 import { sound } from './sound.js?v=5';
 
 import * as C from './chain.js?v=8';
@@ -106,6 +106,19 @@ const scene = new Scene($('scene'), (p) => {
 });
 scene.sfx = (name) => sound.play(name);
 $('viewReset').addEventListener('click', () => scene.resetView());
+// the room's light switch: off leaves only what glows (rigs, screens, string lights); remembered in this browser
+function renderLightBtn() {
+  const b = $('lightBtn');
+  b.textContent = scene.lightsOn ? '💡' : '🌙';
+  b.setAttribute('aria-pressed', String(scene.lightsOn));
+  b.title = scene.lightsOn ? 'Turn the room lights off: only the rigs, screens and string lights glow' : 'Turn the room lights on';
+}
+$('lightBtn').addEventListener('click', () => {
+  scene.setLights(!scene.lightsOn);
+  sound.play('click');
+  renderLightBtn();
+});
+renderLightBtn();
 scene.onScreen = () => openChainSection(); // a click on the monitor once the camera is on it
 // audio starts on the first gesture (browser rule); the toggles live under the side panel
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => sound.unlock(), { passive: true });
@@ -608,6 +621,24 @@ function openChainSection() {
   requestAnimationFrame(() => $('chainSec')?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
 }
 
+// The whiteboard's log: one line per season day (rigs, cards, hashrate as last seen that day), kept in this
+// browser for the current season (the jury demo writes nothing). Returns the lines, oldest first.
+const DAYLOG_KEY = 'coblyn.daylog';
+let daylog = null;
+try { daylog = JSON.parse(localStorage.getItem(DAYLOG_KEY) || 'null'); } catch { /* storage unavailable */ }
+function boardLog(day, rec) {
+  const season = st.season || 1;
+  if (!daylog || daylog.season !== season || daylog.start !== st.seasonStart) daylog = { season, start: st.seasonStart, days: {} };
+  const before = JSON.stringify(daylog.days[day] ?? null);
+  daylog.days[day] = rec;
+  const days = Object.keys(daylog.days).map(Number).sort((a, b) => a - b);
+  while (days.length > 8) delete daylog.days[days.shift()];
+  if (!DEMO && JSON.stringify(rec) !== before) {
+    try { localStorage.setItem(DAYLOG_KEY, JSON.stringify(daylog)); } catch { /* storage unavailable */ }
+  }
+  return days.map((k) => ({ day: k, ...daylog.days[k], hashText: fmt(daylog.days[k].hash), today: k === day }));
+}
+
 function hud() {
   renderCoach();
   renderClock();
@@ -627,7 +658,15 @@ function hud() {
   ui.halvingIn = dur(left);
   ui.seasonDay = `day ${Math.min(E.NET.seasonDays, Math.floor(d) + 1)}/${E.NET.seasonDays}`;
   // the live farm monitor in the scene (screen.js): the same numbers as the HUD
+  const dayNum = Math.min(E.NET.seasonDays, Math.floor(d) + 1);
+  const cardsIn = st.rigs.reduce((n, rig) => n + rig.filter(Boolean).length, 0);
+  const nb = E.BADGES.find((b) => b.min > (st.value || 0));
+  const short = (x) => (x >= 1e6 ? `${nf1.format(x / 1e6)}M` : x >= 1e3 ? `${Math.round(x / 1e3)}k` : String(Math.round(x)));
   scene.setScreen({
+    // the garage whiteboard: the season days written down, the next badge, what the farm needs now
+    log: boardLog(dayNum, { rigs: st.rigs.length, cards: cardsIn, hash: Math.round(r.hash) }),
+    next: nb ? [`Next: ${nb.name}`, `at ${short(nb.min)} · ${short(nb.min - (st.value || 0))} to go`] : ['Diamond!', 'the top badge'],
+    note: E.stopped(st, t) ? ['Rigs stopped: Collect to restart them', 'red'] : left < 24 ? [`Halving in ${dur(left)}: plan the upgrades`, 'blue'] : ['Keep the door vent open', 'green'],
     room: E.ROOMS[st.room].name,
     season: seasonName(st.season || 1),
     hash: r.hash,

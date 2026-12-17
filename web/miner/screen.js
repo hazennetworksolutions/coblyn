@@ -261,3 +261,148 @@ export class FarmScreen {
     g.fill();
   }
 }
+
+// ---------- the garage whiteboard ----------
+// The farm's log in marker: the last season days (rigs, cards, hashrate, written down once a day), a hand-drawn
+// hashrate line, a sticky note with the next badge and a note at the bottom that follows the farm (rigs stopped,
+// a halving close, or the usual reminder). Redrawn only when what it shows changes.
+const HAND = '"Caveat", "Comic Sans MS", cursive';
+const INK = { blue: '#2456a6', red: '#c0352b', green: '#2f7d45', dark: '#24282e', ghost: 'rgba(60,70,80,0.08)' };
+const BW = 1024;
+const BH = 720;
+export class FarmBoard {
+  constructor() {
+    this.canvas = document.createElement('canvas');
+    this.canvas.width = BW;
+    this.canvas.height = BH;
+    this.g = this.canvas.getContext('2d');
+    this.texture = new THREE.CanvasTexture(this.canvas);
+    this.texture.colorSpace = THREE.SRGBColorSpace;
+    this.texture.anisotropy = 8;
+    this.key = '';
+    this.info = null;
+    this.draw();
+    // the marker font comes from the web: draw again once it is there
+    document.fonts?.load(`700 48px ${HAND}`).then(() => { this.key = ''; this.set(this.info); }, () => {});
+  }
+
+  set(info) {
+    if (!info) return;
+    this.info = info;
+    const key = JSON.stringify([info.log, info.note, info.next, info.hashText]);
+    if (key === this.key) return;
+    this.key = key;
+    this.draw();
+  }
+
+  // a line of marker text, a little off the ruler like a hand writes it
+  hand(text, x, y, size, color, tilt = 0, weight = 700) {
+    const g = this.g;
+    g.save();
+    g.translate(x, y);
+    g.rotate(tilt);
+    g.font = `${weight} ${size}px ${HAND}`;
+    g.fillStyle = color;
+    g.fillText(text, 0, 0);
+    g.restore();
+    g.font = `${weight} ${size}px ${HAND}`;
+    return g.measureText(text).width;
+  }
+
+  draw() {
+    const g = this.g;
+    const d = this.info;
+    // the board: off-white with faint smears of old, wiped writing
+    g.fillStyle = '#f3f4ef';
+    g.fillRect(0, 0, BW, BH);
+    let s = 3;
+    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < 9; k++) {
+      g.fillStyle = INK.ghost;
+      g.beginPath();
+      g.ellipse(80 + rnd() * 860, 80 + rnd() * 560, 60 + rnd() * 120, 14 + rnd() * 22, rnd() - 0.5, 0, Math.PI * 2);
+      g.fill();
+    }
+    this.hand('3 × Spark = 24 MH/s ?', 560, 640, 30, 'rgba(40,50,60,0.10)', -0.04, 500); // half wiped
+    // title, underlined twice
+    const tw = this.hand('GARAGE FARM · LOG', 40, 74, 58, INK.blue, -0.012);
+    g.strokeStyle = INK.blue;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(42, 90);
+    g.bezierCurveTo(200, 96, 380, 84, 40 + tw, 92);
+    g.moveTo(60, 100);
+    g.bezierCurveTo(220, 106, 360, 96, 20 + tw, 102);
+    g.stroke();
+    if (!d) return void (this.texture.needsUpdate = true);
+    // the days, newest last
+    const rows = d.log.slice(-4);
+    rows.forEach((r, k) => {
+      const y = 160 + k * 62;
+      const tilt = (k % 2 ? 0.008 : -0.006);
+      this.hand(`Day ${r.day}`, 46, y, 42, INK.dark, tilt);
+      this.hand(`${r.rigs} rig${r.rigs === 1 ? '' : 's'}`, 190, y, 42, INK.dark, tilt);
+      this.hand(`${r.cards} card${r.cards === 1 ? '' : 's'}`, 330, y, 42, INK.dark, tilt);
+      const prev = k ? rows[k - 1].hash : (d.log[d.log.length - rows.length - 1]?.hash ?? null);
+      const up = prev === null ? null : r.hash > prev * 1.001 ? true : r.hash < prev * 0.999 ? false : null;
+      const col = up === true ? INK.green : up === false ? INK.red : INK.dark;
+      const w = this.hand(`${r.hashText} MH/s`, 500, y, 42, col, tilt);
+      if (up !== null) this.hand(up ? '↑' : '↓', 510 + w, y, 42, col, 0);
+      if (k === rows.length - 1 && r.today) this.hand('← today', 720, y, 34, INK.blue, -0.03, 500);
+    });
+    // the hashrate by day, hand-drawn, with a little frame
+    const cx = 50;
+    const cy = 430;
+    const cw = 470;
+    const ch = 190;
+    g.strokeStyle = INK.dark;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(cx, cy);
+    g.lineTo(cx + 2, cy + ch);
+    g.lineTo(cx + cw, cy + ch - 3);
+    g.stroke();
+    this.hand('MH/s', cx + 8, cy + 20, 26, INK.dark, 0, 500);
+    this.hand('days', cx + cw - 60, cy + ch + 30, 26, INK.dark, 0, 500);
+    const pts = d.log.map((r) => r.hash);
+    if (pts.length >= 2) {
+      const hi = Math.max(...pts) * 1.1 || 1;
+      const lo = Math.min(...pts) * 0.8;
+      const px = (k) => cx + 24 + (k / (pts.length - 1)) * (cw - 50);
+      const py = (v) => cy + ch - 14 - ((v - lo) / (hi - lo || 1)) * (ch - 40);
+      g.strokeStyle = INK.red;
+      g.lineWidth = 4;
+      g.lineJoin = 'round';
+      g.beginPath();
+      pts.forEach((v, k) => (k ? g.lineTo(px(k), py(v) + (k % 2 ? 2 : -2)) : g.moveTo(px(k), py(v))));
+      g.stroke();
+      g.fillStyle = INK.red;
+      pts.forEach((v, k) => { g.beginPath(); g.arc(px(k), py(v), 6, 0, Math.PI * 2); g.fill(); });
+    } else {
+      this.hand('the line grows day by day', cx + 40, cy + ch / 2 + 10, 34, 'rgba(36,40,46,0.55)', -0.02, 500);
+    }
+    // sticky note with a magnet: the next badge
+    g.save();
+    g.translate(780, 470);
+    g.rotate(0.05);
+    g.fillStyle = 'rgba(0,0,0,0.10)';
+    g.fillRect(-104, -86, 216, 186);
+    g.fillStyle = '#ffe680';
+    g.fillRect(-110, -92, 216, 186);
+    g.fillStyle = '#c0352b';
+    g.beginPath();
+    g.arc(-2, -84, 13, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    g.beginPath();
+    g.arc(-6, -88, 4, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+    const [n1, n2] = d.next;
+    this.hand(n1, 690, 446, 38, INK.dark, 0.05);
+    this.hand(n2, 690, 494, 34, INK.dark, 0.05, 500);
+    // the note at the bottom: what the farm needs now
+    this.hand(d.note[0], 46, 700, 40, INK[d.note[1]] ?? INK.green, -0.012);
+    this.texture.needsUpdate = true;
+  }
+}

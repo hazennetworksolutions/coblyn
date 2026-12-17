@@ -15,8 +15,8 @@ import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils
 import { ROOMS, card } from './economy.js?v=4';
 import { makeMaterials, gpuModel, rigModel, cableGeometry } from './models.js?v=4';
 import { Gnome, figurine, makeParcel, setCardboard } from './gnome.js?v=4';
-import { Props } from './props.js?v=9';
-import { FarmScreen } from './screen.js?v=1';
+import { Props } from './props.js?v=10';
+import { FarmScreen, FarmBoard } from './screen.js?v=2';
 
 const MOBILE = matchMedia('(max-width: 760px)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
 RectAreaLightUniformsLib.init();
@@ -46,6 +46,7 @@ const GFX_KEY = 'coblyn:gfx';
 const GFX_DEFAULT = MOBILE ? 0 : 2;
 const SLOW_MS = 24; // a measured window slower than this (about 42 FPS) drops one level in auto
 const IDLE_MS = 4000; // no input for this long: render every other frame (fans keep turning)
+const LIGHTS_KEY = 'coblyn.lights';
 function loadGfx() {
   try {
     const s = JSON.parse(localStorage.getItem(GFX_KEY) || '{}') || {};
@@ -628,7 +629,11 @@ export class Scene {
     const st = this.farmScreen.texture;
     this.mat.screen = new THREE.MeshStandardMaterial({ map: st, emissive: 0xffffff, emissiveMap: st, emissiveIntensity: 0.4, roughness: 0.3 });
     this.screenMesh = null; // the bedroom monitor's screen: hover and click
+    this.farmBoard = new FarmBoard(); // the garage whiteboard: the farm's log in marker
+    this.mat.board = new THREE.MeshStandardMaterial({ map: this.farmBoard.texture, roughness: 0.4 });
     this.screenFocus = null; // camera position of the monitor close-up
+    // room lights on or off (the light switch): off leaves the rigs, screens and string lights glowing
+    this.lightsOn = (() => { try { return localStorage.getItem(LIGHTS_KEY) !== 'off'; } catch { return true; } })();
     this.pickMap = [];
     this.props = new Props(this);
     this.batched = []; // merged geometries of the current room (disposed on a rebuild)
@@ -903,6 +908,83 @@ export class Scene {
     this.farmScreen.fast = false;
     if (this.home) this.flyTo(this.home.p, this.home.t);
   }
+  // ---------- the light switch ----------
+  // A ceiling or desk lamp: it goes dark with the room lights.
+  lampMat(color, i) {
+    const m = this.mat.glow(color, i);
+    m.userData.lamp = i;
+    return m;
+  }
+  // Daylight through a window or a door gap: night tint [r, g, b] and an opacity factor when the lights are off.
+  dayMat(m, night) {
+    m.userData.daylight = night;
+    return m;
+  }
+  setLights(on) {
+    this.lightsOn = on;
+    try { localStorage.setItem(LIGHTS_KEY, on ? 'on' : 'off'); } catch { /* storage unavailable */ }
+    this.applyLights();
+  }
+  // Lights off: the room's lamps and daylight go out, the environment light drops to a trace, and small glows
+  // stand in for what shines (the rigs' RGB, the screens, the tree). Night glows are switched by visibility,
+  // so the shaders recompile once per toggle, not every frame.
+  applyLights() {
+    const off = !this.lightsOn;
+    const tint = new THREE.Color();
+    this.world.traverse((o) => {
+      if (o.isLight) {
+        if (o.userData.night) {
+          o.visible = off;
+          return;
+        }
+        o.userData.day ??= o.intensity;
+        o.intensity = off ? o.userData.day * (o.isHemisphereLight ? 0.3 : 0.015) : o.userData.day;
+        return;
+      }
+      const m = o.isMesh ? o.material : null;
+      if (!m || Array.isArray(m)) return;
+      if (m.userData.lamp !== undefined) m.emissiveIntensity = off ? 0.04 : m.userData.lamp;
+      const d = m.userData.daylight;
+      if (d) {
+        m.userData.dayColor ??= m.color.clone();
+        m.userData.dayOpacity ??= m.opacity;
+        m.color.copy(m.userData.dayColor);
+        if (off) m.color.multiply(tint.setRGB(d[0], d[1], d[2]));
+        m.opacity = off && d[3] !== undefined ? m.userData.dayOpacity * d[3] : m.userData.dayOpacity;
+      }
+    });
+    this.scene.environmentIntensity = off ? 0.05 : 0.5;
+    this.renderer.shadowMap.needsUpdate = true;
+    this.lastInput = performance.now();
+  }
+  // The night glows of a room: a cool light in front of the rigs (at most three along the row), one before each
+  // screen (at most two) and a warm one in the winter tree. Hidden while the lights are on.
+  addNightLights(room, i) {
+    const add = (color, intensity, dist, x, y, z) => {
+      const l = new THREE.PointLight(color, intensity, dist, 2);
+      l.position.set(x, y, z);
+      l.userData.night = true;
+      l.visible = false;
+      room.add(l);
+    };
+    const spots = this.rigSpots(i);
+    const pick = spots.length <= 3 ? spots : [spots[0], spots[Math.floor(spots.length / 2)], spots[spots.length - 1]];
+    for (const sp of pick) add(0x6f8fff, i === 0 ? 0.6 : 1.4, i === 0 ? 1.4 : 2.6, sp.x, sp.y + 0.35, sp.z + 0.5);
+    room.updateMatrixWorld(true);
+    let n = 0;
+    const box = new THREE.Box3();
+    const c = new THREE.Vector3();
+    room.traverse((o) => {
+      if (n >= 2 || !o.isMesh || o.material !== this.mat.screen) return;
+      box.setFromObject(o).getCenter(c);
+      add(0x9cc4ff, 0.35, 1.6, c.x, c.y - 0.2, c.z + 0.6); // in front of and below the screen, so it lights the desk, not its own glass
+      n++;
+    });
+    if (this.treeGlow) {
+      const [x, y, z, h] = this.treeGlow;
+      add(0xffb35c, 1.4 * h, 1.8 * h, x, y, z + 0.25 * h);
+    }
+  }
   // Soft glow for the monitor backlight (radial falloff; its opacity breathes in frame()).
   haloMat() {
     if (!this.mat.halo) {
@@ -921,7 +1003,9 @@ export class Scene {
   }
   // Live farm monitor: data from the app (hud), redrawn at most once a second.
   setScreen(info) {
-    if (!document.hidden) this.farmScreen.set(info);
+    if (document.hidden) return;
+    this.farmScreen.set(info);
+    this.farmBoard.set(info);
   }
   screenHit(x, y) {
     if (!this.screenMesh || !this.screenMesh.parent) return null;
@@ -996,6 +1080,7 @@ export class Scene {
     this.spin = [];
     this.blink = [];
     this.areaLights = [];
+    this.treeGlow = null;
     const L = LOOK[i];
     this.renderer.toneMappingExposure = L.exposure;
     const room = new THREE.Group();
@@ -1026,6 +1111,8 @@ export class Scene {
     this.batchStatic(room);
     this.applyArea();
     this.world.add(room);
+    this.addNightLights(room, i);
+    this.applyLights();
     this.placeTrophies();
     this.renderer.shadowMap.needsUpdate = true;
     this.placeGnome(i);
@@ -1391,6 +1478,7 @@ export class Scene {
     }
     tree.position.set(spot[0], 0, spot[1]);
     tree.userData.name = 'winter tree';
+    this.treeGlow = [spot[0], 0.55 * h, spot[1], h];
     room.add(tree);
     // string lights: along the desk's back edge in the bedroom, along the top shelf beam elsewhere
     const minX = i === 0 ? -1.35 : Math.min(...spots.map((p) => p.x)) - rw / 2 - 0.1;
@@ -1741,7 +1829,7 @@ export class Scene {
     // window and curtains (side wall)
     const wz = -0.2;
     part('window').add(this.box(this.mat.white, 0.06, 1.25, 1.35, -L.w / 2 + 0.03, 1.55, wz));
-    const glass = this.mesh(new THREE.PlaneGeometry(1.2, 1.1), new THREE.MeshBasicMaterial({ map: this.winter ? T.skyWinter() : T.sky() }), -L.w / 2 + 0.065, 1.55, wz, Math.PI / 2, false); // 5 mm in front of the frame's face (-L.w/2 + 0.06): coplanar, the two flickered
+    const glass = this.mesh(new THREE.PlaneGeometry(1.2, 1.1), this.dayMat(new THREE.MeshBasicMaterial({ map: this.winter ? T.skyWinter() : T.sky() }), [0.12, 0.15, 0.32]), -L.w / 2 + 0.065, 1.55, wz, Math.PI / 2, false); // 5 mm in front of the frame's face (-L.w/2 + 0.06): coplanar, the two flickered
     part('window').add(glass);
     for (const s of [-1, 1]) for (let k = 0; k < 6; k++) part('window').add(this.box(this.mat.fabric2, 0.05, 1.6, 0.06, -L.w / 2 + 0.12 + (k % 2) * 0.03, 1.45, wz + s * (0.72 + k * 0.05)));
     this.areaLight(room, 0xbcd4ff, 6, 1.2, 1.1, [-L.w / 2 + 0.1, 1.55, wz], [0, 1.2, wz], true);
@@ -1765,7 +1853,7 @@ export class Scene {
     part('desk lamp').add(this.cyl(this.mat.black, 0.03, 0.08, 0.1, lx + 0.09, 1.15, lz + 0.05));
     // a soft reading light pointed down at the desk corner, not at the rig: aimed at the rig, a strong
     // spot left hot specular streaks on the aluminium frame (and bloom made them glare)
-    part('desk lamp').add(this.mesh(new THREE.SphereGeometry(0.022, 12, 8), this.mat.glow(0xffd9a0, 1.2), lx + 0.09, 1.115, lz + 0.05, 0, false));
+    part('desk lamp').add(this.mesh(new THREE.SphereGeometry(0.022, 12, 8), this.lampMat(0xffd9a0, 1.2), lx + 0.09, 1.115, lz + 0.05, 0, false));
     const lamp = new THREE.SpotLight(0xffc887, 1.6, 1.3, 0.62, 1, 2);
     lamp.position.set(lx + 0.09, 1.11, lz + 0.05);
     lamp.target.position.set(lx + 0.16, 0.765, lz + 0.42);
@@ -1790,8 +1878,8 @@ export class Scene {
       g.fillStyle = grd;
       g.fillRect(0, 0, w, h);
     });
-    part('door').add(this.mesh(new THREE.PlaneGeometry(2.6, 0.42), new THREE.MeshBasicMaterial({ map: out }), -L.w / 2 + 0.002, 0.21, 1.0, Math.PI / 2, false));
-    const spill = this.mesh(new THREE.PlaneGeometry(0.7, 2.5), new THREE.MeshBasicMaterial({ color: 0xfff4dc, transparent: true, opacity: 0.3, depthWrite: false }), -L.w / 2 + 0.38, 0.006, 1.0, 0, false);
+    part('door').add(this.mesh(new THREE.PlaneGeometry(2.6, 0.42), this.dayMat(new THREE.MeshBasicMaterial({ map: out }), [0.1, 0.12, 0.22]), -L.w / 2 + 0.002, 0.21, 1.0, Math.PI / 2, false));
+    const spill = this.mesh(new THREE.PlaneGeometry(0.7, 2.5), this.dayMat(new THREE.MeshBasicMaterial({ color: 0xfff4dc, transparent: true, opacity: 0.3, depthWrite: false }), [0.3, 0.4, 0.7, 0.15]), -L.w / 2 + 0.38, 0.006, 1.0, 0, false);
     spill.rotation.x = -Math.PI / 2;
     part('daylight').add(spill);
     part('door').add(this.box(this.mat.steel, 0.06, 2.6, 0.06, -L.w / 2 + 0.06, 1.3, -0.33), this.box(this.mat.steel, 0.06, 2.6, 0.06, -L.w / 2 + 0.06, 1.3, 2.33));
@@ -1823,7 +1911,7 @@ export class Scene {
     // fluorescent tubes + area light
     for (const x of [-1.6, 0, 1.6]) {
       part(`tube ${x}`).add(this.box(this.mat.white, 1.25, 0.05, 0.14, x, L.h - 0.06, -0.4, 0, false));
-      part(`tube ${x}`).add(this.box(this.mat.glow(0xfff6e4, 1.0), 1.2, 0.02, 0.05, x, L.h - 0.09, -0.4, 0, false));
+      part(`tube ${x}`).add(this.box(this.lampMat(0xfff6e4, 1.0), 1.2, 0.02, 0.05, x, L.h - 0.09, -0.4, 0, false));
       this.areaLight(room, 0xfff1dc, 7, 1.2, 0.1, [x, L.h - 0.1, -0.4], [x, 0, -0.4]);
     }
     this.keyLight(room, 0xfff0d8, 18, [1.2, L.h - 0.1, 1.2], [-0.4, 0.5, zb + 0.5], 0.95);
@@ -1879,7 +1967,7 @@ export class Scene {
     // high-bay ceiling lamps
     for (const x of [-3, 0, 3]) {
       part(`lamp ${x}`).add(this.cyl(this.mat.steel, 0.12, 0.35, 0.28, x, L.h - 0.5, -0.6));
-      part(`lamp ${x}`).add(this.cyl(this.mat.glow(0xf6f8ff, 1.0), 0.3, 0.3, 0.01, x, L.h - 0.645, -0.6));
+      part(`lamp ${x}`).add(this.cyl(this.lampMat(0xf6f8ff, 1.0), 0.3, 0.3, 0.01, x, L.h - 0.645, -0.6));
       part(`lamp ${x}`).add(this.cyl(this.mat.black, 0.006, 0.006, 0.5, x, L.h - 0.12, -0.6, 6));
     }
     this.keyLight(room, 0xf4f6ff, 40, [0, L.h - 0.6, 0.6], [0, 0.4, zb + 0.6], 1.05);
@@ -1934,7 +2022,7 @@ export class Scene {
     part('CRAC').add(this.box(this.mat.black, 0.8, 0.8, 0.01, -L.w / 2 + 1.105, 1.4, 2.2, Math.PI / 2, false));
     // ceiling panels
     for (const x of [-4, -1.3, 1.3, 4]) {
-      part(`panel ${x}`).add(this.box(this.mat.glow(0xe4eeff, 0.9), 1.1, 0.02, 0.5, x, L.h - 0.03, -0.1, 0, false));
+      part(`panel ${x}`).add(this.box(this.lampMat(0xe4eeff, 0.9), 1.1, 0.02, 0.5, x, L.h - 0.03, -0.1, 0, false));
       this.areaLight(room, 0xe4eeff, 5, 1.1, 0.5, [x, L.h - 0.05, -0.1], [x, 0, -0.1]);
     }
     this.keyLight(room, 0xe6efff, 30, [0, L.h - 0.3, 1.6], [0, 0.4, -0.6], 1.0);
@@ -1984,7 +2072,7 @@ export class Scene {
     // ceiling rail with LED tubes
     room.add(this.box(this.mat.steel, L.w, 0.06, 0.08, 0, L.h - 0.04, 0));
     for (const x of [-2.1, 0, 2.1]) {
-      room.add(this.box(this.mat.glow(0xf1f6ff, 1.4), 1.2, 0.03, 0.04, x, L.h - 0.09, 0.1, 0, false));
+      room.add(this.box(this.lampMat(0xf1f6ff, 1.4), 1.2, 0.03, 0.04, x, L.h - 0.09, 0.1, 0, false));
       this.areaLight(room, 0xf1f6ff, 6, 1.2, 0.1, [x, L.h - 0.1, 0.1], [x, 0, 0.1]);
     }
     // cable tray along the back wall
@@ -2019,7 +2107,7 @@ export class Scene {
     const view = T.aurora();
     const winY = 3.3;
     for (const x of [-4.8, -1.6, 1.6, 4.8]) {
-      part(`window ${x}`).add(this.mesh(new THREE.PlaneGeometry(3.0, 1.5), new THREE.MeshBasicMaterial({ map: view }), x, winY, zb + 0.02, 0, false));
+      part(`window ${x}`).add(this.mesh(new THREE.PlaneGeometry(3.0, 1.5), this.dayMat(new THREE.MeshBasicMaterial({ map: view }), [0.28, 0.32, 0.45]), x, winY, zb + 0.02, 0, false));
       part(`window ${x}`).add(this.box(this.mat.steel, 3.1, 0.08, 0.08, x, winY + 0.78, zb + 0.05), this.box(this.mat.steel, 3.1, 0.08, 0.08, x, winY - 0.78, zb + 0.05));
       for (const dx of [-1.55, 0, 1.55]) part(`window ${x}`).add(this.box(this.mat.steel, 0.08, 1.6, 0.08, x + dx, winY, zb + 0.05));
       part(`window ${x}`).add(this.mesh(new THREE.PlaneGeometry(3.0, 1.5), this.frostMat(), x, winY, zb + 0.03, 0, false)); // frost in the corners
@@ -2043,7 +2131,7 @@ export class Scene {
     for (let x = -6; x <= 6; x += 3) part('duct').add(this.cyl(this.mat.steel, 0.28, 0.28, 0.06, x, L.h - 0.32, zb + 0.5, 24).rotateZ(Math.PI / 2));
     // ceiling light rows
     for (const x of [-5, -1.7, 1.7, 5]) {
-      part(`ceiling light ${x}`).add(this.box(this.mat.glow(0xe8f4ff, 1.0), 1.6, 0.03, 0.3, x, L.h - 0.05, -1.0, 0, false));
+      part(`ceiling light ${x}`).add(this.box(this.lampMat(0xe8f4ff, 1.0), 1.6, 0.03, 0.3, x, L.h - 0.05, -1.0, 0, false));
       this.areaLight(room, 0xe8f4ff, 5, 1.6, 0.3, [x, L.h - 0.07, -1.0], [x, 0, -1.0]);
     }
     // walkway markings and a lit sign: 100% hydro power

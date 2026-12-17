@@ -32,6 +32,17 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.87 — 17 Dec 2026
+
+#### Added
+- A light switch (💡) next to the View button. With the room lights off, only what shines stays lit: the cards' RGB,
+  the rig LEDs, the screens, the string lights and the winter tree, with a soft glow in front of the rigs and the
+  screens; daylight through the windows and doors turns to night. The choice is remembered in the browser.
+- The garage whiteboard is now the farm's log in marker: one line per season day (rigs, cards, hashrate, an arrow
+  up or down against the day before), a hand-drawn hashrate line, a sticky note with the next badge and how far it
+  is, and a note at the bottom that follows the farm (rigs stopped, a halving close, or the door vent). The days
+  are kept in the browser for the current season. Three markers and an eraser sit in the tray.
+
 ### 0.6.86 — 17 Dec 2026
 
 #### Changed

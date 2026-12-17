@@ -31,14 +31,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- the scene's module graph is four imports deep: fetch the deep and large files at once -->
-<link rel="modulepreload" href="scene.js?v=16">
+<link rel="modulepreload" href="scene.js?v=17">
 <link rel="modulepreload" href="vendor/three/three.module.js">
 <link rel="modulepreload" href="models.js?v=4">
 <link rel="modulepreload" href="gnome.js?v=4">
-<link rel="modulepreload" href="props.js?v=9">
-<link rel="modulepreload" href="screen.js?v=1">
+<link rel="modulepreload" href="props.js?v=10">
+<link rel="modulepreload" href="screen.js?v=2">
 <link rel="modulepreload" href="vendor/three/addons/lights/RectAreaLightTexturesLib.js">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="miner.css?v=7">
 </head>
 <body>
@@ -73,7 +73,7 @@
     <div id="toast" class="toast" hidden></div>
     <div id="cardPanel" class="card-panel" hidden></div>
     <div id="goal" class="goal-card" hidden></div>
-    <div class="view-btns"><button class="ghost small" id="viewReset" title="Show the whole room (or double-click empty space)" aria-label="Reset view">⟲ View</button></div>
+    <div class="view-btns"><button class="ghost small" id="lightBtn" aria-pressed="true" aria-label="Room lights">💡</button><button class="ghost small" id="viewReset" title="Show the whole room (or double-click empty space)" aria-label="Reset view">⟲ View</button></div>
     <p class="hint" id="hint">Drag to orbit · right-drag or two fingers to pan · scroll to zoom · double-click a rig to focus</p>
   </section>
 
@@ -113,6 +113,6 @@
   <form method="dialog" class="dlg-actions"><button class="ghost" id="dlgAlt" value="alt" hidden>Later</button><button class="primary" id="dlgOk">OK</button></form>
 </dialog>
 
-<script type="module" src="app.js?v=41"></script>
+<script type="module" src="app.js?v=42"></script>
 </body>
 </html>

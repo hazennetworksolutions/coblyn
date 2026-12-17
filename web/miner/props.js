@@ -1090,32 +1090,21 @@ export class Props {
       for (const dz of [-0.22, 0.22]) this.C(g, this.m(0x15171a, 0.6), 0.03, 0.03, 0.025, s * 0.52, 0.03, dz, 8, false).rotation.z = Math.PI / 2;
     }
     this.B(g, this.m(0xb8bcc2, 0.4, 0.8), 1.04, 0.74, 0.025, 0, 1.25, 0);
-    const board = this.tm('farmlog', () => tex(512, 360, (c, W, H) => {
-      c.fillStyle = '#f7f7f4';
-      c.fillRect(0, 0, W, H);
-      c.fillStyle = '#2f5d8a';
-      c.font = '700 34px "Barlow Condensed", Arial, sans-serif';
-      c.fillText('GARAGE FARM · LOG', 18, 42);
-      c.font = '500 20px "IBM Plex Mono", monospace';
-      const rows = [['MON', '3 rigs', '61 °C'], ['TUE', '3 rigs', '64 °C'], ['WED', 'duct in', '55 °C'], ['THU', '+1 card', '56 °C']];
-      rows.forEach((r, k) => {
-        c.fillStyle = '#1b1d21';
-        c.fillText(r[0], 18, 92 + k * 34);
-        c.fillText(r[1], 110, 92 + k * 34);
-        c.fillStyle = k === 2 ? '#3f7a4a' : '#b3261e';
-        c.fillText(r[2], 300, 92 + k * 34);
-      });
-      c.strokeStyle = '#b3261e';
-      c.lineWidth = 3;
-      c.beginPath();
-      [[20, 330], [90, 300], [160, 310], [230, 270], [300, 280], [370, 240], [440, 250]].forEach(([px, py], k) => (k ? c.lineTo(px, py) : c.moveTo(px, py)));
-      c.stroke();
-      c.fillStyle = '#3f7a4a';
-      c.font = '700 22px "Barlow Condensed", Arial, sans-serif';
-      c.fillText('KEEP THE DOOR VENT OPEN', 250, 345);
-    }));
+    const board = this.sc.mat.board; // the farm's log in marker, drawn from the player's farm (screen.js FarmBoard)
     this.plane(g, board, 0.98, 0.69, 0, 1.25, 0.0135);
     this.B(g, steel, 0.6, 0.02, 0.06, 0, 0.87, 0.03, false); // marker tray
+    this.B(g, steel, 0.6, 0.025, 0.006, 0, 0.885, 0.06, false); // its lip
+    // three markers (blue, red, green: the colours on the board) and an eraser
+    [[0x2456a6, -0.2], [0xc0352b, -0.1], [0x2f7d45, 0.0]].forEach(([c, mx]) => {
+      const mk = new THREE.Group();
+      mk.position.set(mx, 0.893, 0.035);
+      mk.rotation.set(0, 0.08 * (mx * 10), Math.PI / 2);
+      this.C(mk, this.m(0xe9e6df, 0.5), 0.009, 0.009, 0.1, 0, 0, 0, 10, false); // body
+      this.C(mk, this.m(c, 0.5), 0.0095, 0.0095, 0.03, 0, 0.06, 0, 10, false); // cap
+      g.add(mk);
+    });
+    this.R(g, this.m(0x2a2d33, 0.7), 0.11, 0.03, 0.045, 0.006, 0.17, 0.895, 0.035, false); // eraser
+    this.B(g, this.m(0xe9e6df, 0.9), 0.1, 0.006, 0.04, 0.17, 0.913, 0.035, false); // its felt
     return g;
   }
 
