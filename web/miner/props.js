@@ -431,8 +431,11 @@ export class Props {
     }
     this.C(blades, steel, size * 0.07, size * 0.07, 0.05, 0, 0, 0, 12, false).rotation.x = Math.PI / 2;
     g.add(blades);
-    // front grille
-    for (let k = -2; k <= 2; k++) this.B(g, steel, size * 0.9, 0.006, 0.006, 0, y + k * size * 0.18, 0.1, false);
+    // front grille: each wire as long as the ring is wide at its height, so none sticks out of the ring
+    for (let k = -2; k <= 2; k++) {
+      const dy = k * size * 0.18;
+      this.B(g, steel, 1.92 * Math.sqrt((size / 2) ** 2 - dy * dy), 0.006, 0.006, 0, y + dy, 0.1, false);
+    }
     this.sc.spin.push({ obj: blades, axis: 'z', speed: 9 });
     return g;
   }

@@ -15,7 +15,7 @@ import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils
 import { ROOMS, card } from './economy.js?v=4';
 import { makeMaterials, gpuModel, rigModel, cableGeometry } from './models.js?v=4';
 import { Gnome, figurine, makeParcel, setCardboard } from './gnome.js?v=4';
-import { Props } from './props.js?v=7';
+import { Props } from './props.js?v=8';
 import { FarmScreen } from './screen.js?v=1';
 
 const MOBILE = matchMedia('(max-width: 760px)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);

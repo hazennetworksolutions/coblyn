@@ -21,7 +21,7 @@
 | Verify a player | <https://coblyn.xyz/verify/>: your browser replays a player's on-chain moves with the game's code and compares every value with the realm; no wallet |
 | Tests | 128 Gno tests: 107 unit tests, 11 gas file tests and 6 rejection file tests for the game, 4 for the Tavern example; 35/35 mutants killed; 413 golden vectors shared by the JS and Gno economies; CI against gno v1.8.0, and the mainnet copy passes them on v1.8.1 |
 | Code | Gno 2,543 lines (package) + 1,275 (realm). Client: plain ES modules and three.js, no build step |
-| Releases | 94 since 14 Nov 2026, dated in [`CHANGELOG.md`](CHANGELOG.md); on-chain milestones listed there by block and tx hash |
+| Releases | 95 since 14 Nov 2026, dated in [`CHANGELOG.md`](CHANGELOG.md); on-chain milestones listed there by block and tx hash |
 
 ## For judges: evidence per criterion
 

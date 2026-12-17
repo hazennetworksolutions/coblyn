@@ -32,6 +32,12 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.83 — 17 Dec 2026
+
+#### Fixed
+- The garage drum fan's front wires stuck out past its ring: each wire is now as long as the ring is wide at its
+  height.
+
 ### 0.6.82 — 17 Dec 2026
 
 #### Added
