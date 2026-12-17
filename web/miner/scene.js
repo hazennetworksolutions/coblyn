@@ -15,7 +15,7 @@ import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils
 import { ROOMS, card } from './economy.js?v=4';
 import { makeMaterials, gpuModel, rigModel, cableGeometry } from './models.js?v=4';
 import { Gnome, figurine, makeParcel, setCardboard } from './gnome.js?v=4';
-import { Props } from './props.js?v=8';
+import { Props } from './props.js?v=9';
 import { FarmScreen } from './screen.js?v=1';
 
 const MOBILE = matchMedia('(max-width: 760px)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
@@ -1506,7 +1506,7 @@ export class Scene {
         P.cone(room, -1.6, 1.95);
         P.ladder(room, -2.35, zb + 0.26, 0, 2.2);
         P.wireShelf(room, 3.0, -0.55, -PI / 2, 1.2, 1.8, 15);
-        P.mat(room, -0.5, -1.35, 3.4, 0.9);
+        P.mat(room, -0.3, -1.35, 3.8, 0.9); // to the tree, under the laptop
         P.toolbox(room, 1.75, 0.925, -2.2, 0.2);
         P.boxes(room, 2.75, -2.3, -0.2, 2, 16, true).position.y = 0.925;
         P.clock(room, -1.55, 2.45, zb + 0.005);
@@ -1521,7 +1521,7 @@ export class Scene {
         P.breakerPanel(room, 1.15, 1.45, zb, 0.95, 0.95);
         P.repairKit(room, 2.32, 0.925, -2.2, 0);
         P.campChair(room, -0.6, 0.55, PI + 0.3);
-        P.coolerLaptop(room, -1.85, -0.55, 0.8); // front left, off the gnome's path, its screen (the live farm monitor) to the room
+        P.coolerLaptop(room, 1.1, -1.5, 0.55, 1.15); // on the mat by the tree: clear of the rack's end post (0.97, -1.75), the dock (0.8, -1.1) where the gnome picks up and the gnome's lane (z -1.4); its screen to the room
         P.shopVac(room, 3.0, -1.55);
         P.whiteboard(room, -1.75, 0.6, 0.7);
         break;

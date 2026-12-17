@@ -32,6 +32,13 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.86 — 17 Dec 2026
+
+#### Changed
+- The garage laptop and its cool box moved onto the mat next to the winter tree, 15 % larger, its screen to the room.
+  It stays clear of the rack's end post, of the spot where the gnome picks up the parcels and of the gnome's lane;
+  the mat reaches the tree.
+
 ### 0.6.85 — 17 Dec 2026
 
 #### Changed

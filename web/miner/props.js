@@ -1026,8 +1026,9 @@ export class Props {
     return g;
   }
   // Cool box with a laptop open on its lid (the laptop faces +z before ry).
-  coolerLaptop(room, x, z, ry = 0) {
+  coolerLaptop(room, x, z, ry = 0, scale = 1) {
     const g = this.group(room, x, z, ry);
+    g.scale.setScalar(scale);
     this.R(g, this.m(0xb3261e, 0.5, 0.1), 0.5, 0.34, 0.34, 0.03, 0, 0.17, 0);
     this.R(g, this.m(0xe9e6df, 0.5), 0.5, 0.04, 0.34, 0.015, 0, 0.36, 0, false); // lid
     const black = this.m(0x15171a, 0.5, 0.3);
