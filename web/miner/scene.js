@@ -1375,8 +1375,20 @@ export class Scene {
       tree.add(b);
       this.blink.push({ obj: b, phase: Math.random() * 10, rate: 1 + Math.random() * 2 });
     }
-    // presents
-    for (const [dx, dz, c] of [[0.35, 0.2, 0xb3261e], [-0.3, 0.25, 0x2f5d8a], [0.1, 0.4, 0xd9b25a]]) tree.add(this.box(new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }), 0.16 * h, 0.12 * h, 0.16 * h, dx * h, 0.06 * h, dz * h));
+    // presents: outside the lowest tier (its rim is 0.42 h wide just above them, so none cuts into the
+    // branches), on the front and on the side away from the rigs (the rack is at -x), each turned to the trunk,
+    // with a ribbon across the top and down the sides
+    for (const [ang, size, c, rib] of [[-0.35, 0.15, 0x2f5d8a, 0xe9e6df], [0.35, 0.13, 0xd9b25a, 0xb3261e], [1.0, 0.16, 0xb3261e, 0xd9b25a]]) {
+      const d = 0.52 * h;
+      const w = size * h;
+      const gift = new THREE.Group();
+      gift.position.set(Math.sin(ang) * d, 0, Math.cos(ang) * d);
+      gift.rotation.y = ang;
+      const ribbon = this.mat.glow(rib, 0.05);
+      gift.add(this.box(new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }), w, w * 0.8, w, 0, w * 0.4, 0));
+      gift.add(this.box(ribbon, w * 1.02, w * 0.82, w * 0.16, 0, w * 0.4, 0, 0, false), this.box(ribbon, w * 0.16, w * 0.82, w * 1.02, 0, w * 0.4, 0, 0, false));
+      tree.add(gift);
+    }
     tree.position.set(spot[0], 0, spot[1]);
     tree.userData.name = 'winter tree';
     room.add(tree);

@@ -32,6 +32,12 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.84 — 17 Dec 2026
+
+#### Fixed
+- The presents under the winter tree cut into its lowest branches: they now stand just outside them, on the front and
+  on the side away from the rigs, each turned to the trunk and tied with a ribbon.
+
 ### 0.6.83 — 17 Dec 2026
 
 #### Fixed
