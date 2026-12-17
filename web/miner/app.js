@@ -2,7 +2,7 @@
 // All player-facing text and code comments are English.
 import './storage.js?v=4'; // first: moves saves from the old key prefix before anything reads storage
 import * as E from './economy.js?v=4';
-import { Scene } from './scene.js?v=18';
+import { Scene } from './scene.js?v=19';
 import { sound } from './sound.js?v=5';
 
 import * as C from './chain.js?v=8';
@@ -665,7 +665,7 @@ function hud() {
   scene.setScreen({
     // the garage whiteboard: the season days written down, the next badge, what the farm needs now
     log: boardLog(dayNum, { rigs: st.rigs.length, cards: cardsIn, hash: Math.round(r.hash) }),
-    next: nb ? [`Next: ${nb.name}`, `at ${short(nb.min)} · ${short(nb.min - (st.value || 0))} to go`] : ['Diamond!', 'the top badge'],
+    next: nb ? [`Next: ${nb.name}`, `at ${short(nb.min)}`, `${short(nb.min - (st.value || 0))} to go`] : ['Diamond!', 'the top badge'],
     note: E.stopped(st, t) ? ['Rigs stopped: Collect to restart them', 'red'] : left < 24 ? [`Halving in ${dur(left)}: plan the upgrades`, 'blue'] : ['Keep the door vent open', 'green'],
     room: E.ROOMS[st.room].name,
     season: seasonName(st.season || 1),

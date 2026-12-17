@@ -32,6 +32,13 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.89 — 17 Dec 2026
+
+#### Fixed
+- The sticky note on the garage whiteboard no longer cuts off its text: the next badge, its threshold and what is left
+  are three lines, and each line shrinks to the note's width when a long value needs it ("Next: Sapphire",
+  "1,234,567 to go"). The "← today" label and the note at the bottom of the board fit the same way. Visual only.
+
 ### 0.6.88 — 17 Dec 2026
 
 #### Added

@@ -16,7 +16,7 @@ import { ROOMS, card } from './economy.js?v=4';
 import { makeMaterials, gpuModel, rigModel, cableGeometry } from './models.js?v=4';
 import { Gnome, figurine, makeParcel, setCardboard } from './gnome.js?v=4';
 import { Props } from './props.js?v=10';
-import { FarmScreen, FarmBoard } from './screen.js?v=2';
+import { FarmScreen, FarmBoard } from './screen.js?v=3';
 
 const MOBILE = matchMedia('(max-width: 760px)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
 RectAreaLightUniformsLib.init();

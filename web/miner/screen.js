@@ -295,8 +295,13 @@ export class FarmBoard {
     this.draw();
   }
 
-  // a line of marker text, a little off the ruler like a hand writes it
-  hand(text, x, y, size, color, tilt = 0, weight = 700) {
+  // a line of marker text, a little off the ruler like a hand writes it; with maxW the size shrinks until it fits
+  hand(text, x, y, size, color, tilt = 0, weight = 700, maxW = Infinity) {
+    if (maxW < Infinity) {
+      this.g.font = `${weight} ${size}px ${HAND}`;
+      const w = this.g.measureText(text).width;
+      if (w > maxW) size = Math.floor((size * maxW) / w);
+    }
     const g = this.g;
     g.save();
     g.translate(x, y);
@@ -348,7 +353,8 @@ export class FarmBoard {
       const col = up === true ? INK.green : up === false ? INK.red : INK.dark;
       const w = this.hand(`${r.hashText} MH/s`, 500, y, 42, col, tilt);
       if (up !== null) this.hand(up ? '↑' : '↓', 510 + w, y, 42, col, 0);
-      if (k === rows.length - 1 && r.today) this.hand('← today', 720, y, 34, INK.blue, -0.03, 500);
+      const end = 500 + w + (up !== null ? 40 : 0); // after the number and its arrow
+      if (k === rows.length - 1 && r.today) this.hand('← today', Math.max(720, end + 16), y, 34, INK.blue, -0.03, 500, BW - 24 - Math.max(720, end + 16));
     });
     // the hashrate by day, hand-drawn, with a little frame
     const cx = 50;
@@ -398,11 +404,13 @@ export class FarmBoard {
     g.arc(-6, -88, 4, 0, Math.PI * 2);
     g.fill();
     g.restore();
-    const [n1, n2] = d.next;
-    this.hand(n1, 690, 446, 38, INK.dark, 0.05);
-    this.hand(n2, 690, 494, 34, INK.dark, 0.05, 500);
+    // up to three lines (badge, threshold, what is left), each shrunk to the note's width if a long value needs it
+    const NOTE_W = 178;
+    const [n1, ...rest] = d.next;
+    this.hand(n1, 688, 436, 40, INK.dark, 0.05, 700, NOTE_W);
+    rest.slice(0, 2).forEach((t, k) => this.hand(t, 684 - k * 3, 484 + k * 44, 34, INK.dark, 0.05, 500, NOTE_W));
     // the note at the bottom: what the farm needs now
-    this.hand(d.note[0], 46, 700, 40, INK[d.note[1]] ?? INK.green, -0.012);
+    this.hand(d.note[0], 46, 700, 40, INK[d.note[1]] ?? INK.green, -0.012, 700, BW - 90);
     this.texture.needsUpdate = true;
   }
 }
