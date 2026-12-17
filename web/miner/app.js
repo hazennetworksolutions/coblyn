@@ -2,7 +2,7 @@
 // All player-facing text and code comments are English.
 import './storage.js?v=4'; // first: moves saves from the old key prefix before anything reads storage
 import * as E from './economy.js?v=4';
-import { Scene } from './scene.js?v=17';
+import { Scene } from './scene.js?v=18';
 import { sound } from './sound.js?v=5';
 
 import * as C from './chain.js?v=8';
@@ -623,9 +623,9 @@ function openChainSection() {
 
 // The whiteboard's log: one line per season day (rigs, cards, hashrate as last seen that day), kept in this
 // browser for the current season (the jury demo writes nothing). Returns the lines, oldest first.
-const DAYLOG_KEY = 'coblyn.daylog';
+const DAYLOG_KEY = 'coblyn:daylog';
 let daylog = null;
-try { daylog = JSON.parse(localStorage.getItem(DAYLOG_KEY) || 'null'); } catch { /* storage unavailable */ }
+try { daylog = JSON.parse(localStorage.getItem(DAYLOG_KEY) || localStorage.getItem('coblyn.daylog') || 'null'); } catch { /* storage unavailable */ }
 function boardLog(day, rec) {
   const season = st.season || 1;
   if (!daylog || daylog.season !== season || daylog.start !== st.seasonStart) daylog = { season, start: st.seasonStart, days: {} };

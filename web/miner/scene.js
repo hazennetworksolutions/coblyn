@@ -46,7 +46,7 @@ const GFX_KEY = 'coblyn:gfx';
 const GFX_DEFAULT = MOBILE ? 0 : 2;
 const SLOW_MS = 24; // a measured window slower than this (about 42 FPS) drops one level in auto
 const IDLE_MS = 4000; // no input for this long: render every other frame (fans keep turning)
-const LIGHTS_KEY = 'coblyn.lights';
+const LIGHTS_KEY = 'coblyn:lights';
 function loadGfx() {
   try {
     const s = JSON.parse(localStorage.getItem(GFX_KEY) || '{}') || {};
@@ -633,7 +633,7 @@ export class Scene {
     this.mat.board = new THREE.MeshStandardMaterial({ map: this.farmBoard.texture, roughness: 0.4 });
     this.screenFocus = null; // camera position of the monitor close-up
     // room lights on or off (the light switch): off leaves the rigs, screens and string lights glowing
-    this.lightsOn = (() => { try { return localStorage.getItem(LIGHTS_KEY) !== 'off'; } catch { return true; } })();
+    this.lightsOn = (() => { try { return (localStorage.getItem(LIGHTS_KEY) ?? localStorage.getItem('coblyn.lights')) !== 'off'; } catch { return true; } })(); // coblyn.lights: the key of 0.6.87
     this.pickMap = [];
     this.props = new Props(this);
     this.batched = []; // merged geometries of the current room (disposed on a rebuild)
@@ -968,14 +968,16 @@ export class Scene {
       room.add(l);
     };
     const spots = this.rigSpots(i);
-    const pick = spots.length <= 3 ? spots : [spots[0], spots[Math.floor(spots.length / 2)], spots[spots.length - 1]];
+    // phones: one glow at the middle of the row, one screen, the tree (at most three extra lights)
+    const mid = spots[Math.floor(spots.length / 2)];
+    const pick = MOBILE ? (mid ? [mid] : []) : spots.length <= 3 ? spots : [spots[0], mid, spots[spots.length - 1]];
     for (const sp of pick) add(0x6f8fff, i === 0 ? 0.6 : 1.4, i === 0 ? 1.4 : 2.6, sp.x, sp.y + 0.35, sp.z + 0.5);
     room.updateMatrixWorld(true);
     let n = 0;
     const box = new THREE.Box3();
     const c = new THREE.Vector3();
     room.traverse((o) => {
-      if (n >= 2 || !o.isMesh || o.material !== this.mat.screen) return;
+      if (n >= (MOBILE ? 1 : 2) || !o.isMesh || o.material !== this.mat.screen) return;
       box.setFromObject(o).getCenter(c);
       add(0x9cc4ff, 0.35, 1.6, c.x, c.y - 0.2, c.z + 0.6); // in front of and below the screen, so it lights the desk, not its own glass
       n++;

@@ -244,10 +244,31 @@ A "hardening round" with Hazen's approval. Everything outside this list waits fo
 - a talk with the Gno team about brand and mascot use.
 
 **Process rules:**
-- CI runs on every push: JS syntax, simulation, JS↔Gno vector match, site build, badge SVG check, Gno lint+test (v1.7.0).
+- CI runs on every push: JS syntax, simulation, JS↔Gno vector match, site build, badge SVG check, Gno lint+test (v1.7.0 then; v1.8.0 from 19 Nov, v1.9.0 since 17 Dec 2026, v0.6.85).
 - No release starts before CI passes.
 - If `economy.js` changes, the Gno package is updated in the same commit.
 - Code that goes on chain cannot be changed. Every realm change is tried first on the test server and in CI, then on Onyx.
+
+### Mainnet Season 1 and after (15–17 Dec 2026, v0.6.71–v0.6.87)
+
+- **Season 1 on Gno.land mainnet** (`gnoland-1`): `Start` at block 2301172, 15 Dec 2026 16:00 UTC → 12 Jan 2027
+  16:00 UTC, on `gno.land/r/nym-coblyn000/coblyn/miner/v2`. `https://coblyn.xyz` plays mainnet,
+  `https://testnet.coblyn.xyz` stays on Onyx; the same files pick the network by host name (`chain.js`).
+- **Live farm monitor (v0.6.76, `web/miner/screen.js`).** The screens in every room draw the farm from the HUD
+  numbers once a second: hashrate and its history, each rig with its slots, wallet, pool, the next halving, the season
+  and the chain status. The bedroom monitor is clickable: the first click moves the camera to it, the second opens the
+  chain section.
+- **Verify a player (v0.6.81, `web/miner/verify/`).** A page with no wallet: the browser reads a player's
+  transactions from the indexer, replays them with `economy.js` through `web/miner/verify-core.js` (the same core as
+  `tools/verify-player.mjs`) and compares every value with the realm's `State` and `PlayerSeason`. The chain is
+  queried only when the button is pressed.
+- **CI on gno v1.9.0 (v0.6.85).** Mainnet moved to v1.9.0 on 15 Dec; see the re-measurement in "Gas optimization".
+- **Light switch and the whiteboard log (v0.6.87).** A 💡 button next to View turns the room lights off: lamps and
+  daylight go dark, the environment light drops, and a few point lights (up to six on a computer, up to three on a
+  phone) stand in for what shines: the rigs, a screen, the winter tree. The garage whiteboard writes one line per
+  season day (rigs, cards, hashrate), a hashrate line, the next badge and a note that follows the farm. Both are
+  visual only: the preference (`coblyn:lights`) and the day log (`coblyn:daylog`) are their own keys, apart from the
+  save, and `tools/visual-only.mjs` (CI) checks that neither can change a farm, a move or a replay.
 
 ### Errata: comments in the deployed realm v2 (9 Dec 2026)
 
@@ -363,7 +384,7 @@ The code is correct; only the comments are older. Realm v3 updates them.
 
 Since card IDs are assigned deterministically with `nextId`, they come out the same on chain.
 
-**Packages** (namespace `g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06`, same as season0):
+**Packages** (namespace `g1jz6j9hj6rdf5ltl2kcrpa4jwtdh3w30z0yul06`, same as season0, on Onyx and in the repository; on mainnet `nym-coblyn000`, staged by `tools/mainnet-stage.sh`):
 - `gno.land/p/…/coblyn/miner/v2`: pure economy, a one-to-one Gno counterpart of `economy.js`. Golden vector tests are generated from JS (`tools/miner-vectors.mjs`).
 - `gno.land/r/…/coblyn/miner/v2`: realm.
   - `Start`, `Collect(cur, log)`.
@@ -372,7 +393,7 @@ Since card IDs are assigned deterministically with `nextId`, they come out the s
 
 **Badge:** First an in-realm record (player history + season counts). Once sinopia4 is on Onyx, minting with Sinopia's non-transferable collection.
 
-**Blocker:** The Onyx package approver has not been opening new packages since 2026-11-08 (2026-11-15: 62 packages in the queue). Development and tests run on a separate gno test tree; release to Onyx waits for the approver.
+**Blocker (resolved before 1 Dec 2026):** The Onyx package approver had not been opening new packages since 2026-11-08 (2026-11-15: 62 packages in the queue). Development and tests run on a separate gno test tree; release to Onyx waits for the approver.
 
 **Status (2026-11-16): package and realm ready, tests passing** (separate gno tree on the test server, gno develop).
 
@@ -494,7 +515,7 @@ Measurement (Apple M2, Data Center, 80 cards, 968×693 canvas): previously every
 
 The game's name is **Coblyn**: in Welsh folklore, a mine spirit that knocks to show miners the rich vein.
 
-- Package paths: `p|r/<adres>/coblyn/miner/v2`.
+- Package paths: `p|r/<address>/coblyn/miner/v2`.
 - Text on the badges: "COBLYN". Realm headers: "# Coblyn".
 
 **Brand (v0.6.16):** Logo and images are under `art/brand/` (source `brand.mjs`, notes in README). The site uses: `favicon.svg`, 32 px PNG, `apple-touch-icon`, the new `og.jpg` (also `twitter:image`) and the symbol next to the title in the top bar (`assets/coblyn-symbol.svg`).
@@ -504,7 +525,7 @@ The game's name is **Coblyn**: in Welsh folklore, a mine spirit that knocks to s
 **Domain (2026-11-23, v0.6.19–v0.6.20):** The site was at `https://coblyn.hazennetworksolutions.com`.
 
 **Domain (2026-12):** The testnet game moves to `https://testnet.coblyn.xyz`; `coblyn.xyz` and `www.coblyn.xyz` redirect to it until mainnet, when the apex serves mainnet. Since 15 Dec 2026 (v0.6.71) `https://coblyn.xyz` plays Season 1 on Gno.land mainnet and `testnet.coblyn.xyz` stays the Onyx test site; both serve the same release. The old address redirects there too (301, path and query kept). Browser storage belongs to an address, so guest farms, unsent moves and streaks saved on the old address do not carry over; on-chain farms reload from the realm.
-- Server: a separate Let's Encrypt certificate (valid until 2027-02-21) and its own 443 block in nginx.
+- Server: a separate Let's Encrypt certificate (valid until 2027-03-01, checked 17 Dec 2026) and its own 443 block in nginx.
 - Share tags, canonical and the post-release check in Actions (`SITE_HOST`) use this domain.
 - The release script on the server checks this domain and the page title. The site root on the server keeps its internal name.
 
@@ -521,15 +542,15 @@ These v1 packages were superseded by v2 before they were enabled (see "Realm v2"
 - Total cost about 0.26 GNOT.
 - The test realm is an exact copy of the main realm.
 
-**Test switch (v0.6.18):** When the site is opened with `?realm=test` it connects to the test realm.
+**Test switch (v0.6.18, removed in v0.6.54):** When the site was opened with `?realm=test` it connected to the test realm.
+- The top bar showed "TEST REALM".
+- The save was separate (`coblyn:miner:v1:test`); the normal game's guest farm was not touched.
+- Purpose: to try the Join and Collect flow with a real wallet before the season starts.
+- The main season always ran on `CHAIN.pkg`.
 
 **Alpha edition (2026-12-01, v0.6.54):** every badge of season 1 (the Alpha Season) carries a gold alpha seal in the upper-left of the emblem, mirroring the winter seal; share cards add an ALPHA pill. Plates stay under 9.2 KB with both seals. Only season 1 gets it, so it is never given again.
 
-**Alpha Season on the main realm (2026-12-01, v0.6.54):** `Start` on `r/…/coblyn/miner/v2` at h1549860 opens season 1 on 3 Dec 2026 15:00 UTC (to 31 Dec 15:00 UTC). The `?realm=test` switch is removed: the site plays the main realm only (a local `?chain=local` rehearsal and `#debug` remain for development). The rehearsal realm stays deployed but the site no longer opens it.
-- The top bar shows "TEST REALM".
-- The save is separate (`coblyn:miner:v1:test`); the normal game's guest farm is not touched.
-- Purpose: to try the Join and Collect flow with a real wallet before the season starts.
-- The main season always runs on `CHAIN.pkg`.
+**Alpha Season on the main realm (2026-12-01, v0.6.54):** `Start` on `r/…/coblyn/miner/v2` at h1549860 opens season 1 on 3 Dec 2026 15:00 UTC (planned to 31 Dec 15:00 UTC; closed early by `Halt` on 15 Dec 2026, block 1875095, before Season 1 on mainnet). The `?realm=test` switch is removed: the site plays the main realm only (a local `?chain=local` rehearsal and `#debug` remain for development). The rehearsal realm stays deployed but the site no longer opens it.
 
 ### Sound (2026-11-25, v0.6.39)
 
@@ -692,10 +713,13 @@ All four are client-only: no change to the economy, the save format or the realm
 **Sharing** (`web/miner/social.js`)
 - "Share my farm" writes a short post: facility, GPU count, season result, badge, and the place when linked. It ends with the site link.
 - Phones open the system share sheet; desktops open a new X post. The site's og image becomes the preview.
+- Since v0.6.79 the post names the chain as `@_gnoland` (the account) instead of the gno.land link: with the link in
+  the text, X took the preview card from gno.land instead of coblyn.xyz. The post reads "… Can you beat it? Browser
+  mining game on @_gnoland" (v0.6.80).
 
 **Leaderboard**
 - The realm keeps no per-season player list, but its `Join` and `Collect` events carry `player`, `season` and `projection`.
-- The game reads those events from Gno's public Onyx tx-indexer (`CHAIN.indexer`; it allows browser requests, our own indexer does not). It keeps each player's latest projection for the season and ranks them; ties share a place.
+- The game reads those events from the network's public tx-indexer (`CHAIN.indexer`: `indexer.gno.land` on mainnet, the Onyx one on the testnet site; it allows browser requests, our own indexer does not). It keeps each player's latest projection for the season and ranks them; ties share a place.
 - Names come from `r/sys/users.ResolveAddress` over our RPC.
 - Badges follow the rank rule: Diamond and Sapphire from the realm's `SeasonResult` cutoffs, other badges by threshold up to Pearl.
 - Top 20 are shown, plus the player's own row if lower. Before the shared season starts the dialog says so.
@@ -1288,7 +1312,7 @@ Gas on Collect rose 48%: decoding the farm from the string and writing it back, 
 
 ### Gas optimization (2026-11-16)
 
-Measured with gno v1.7.0 filetests (local tree, same version as CI). Economy results did not change: golden vectors pass with the same tolerance.
+Measured with gno v1.7.0 filetests (local tree, the version CI used then). Economy results did not change: golden vectors pass with the same tolerance.
 
 | Operation | v2 | After optimization |
 |---|---|---|
@@ -1340,8 +1364,8 @@ since the upgrade succeeded (Join 15.2–16.9M gas, Collect 15.9–21.0M), with 
 ### Pre-launch: ranking, faucet, chain connection (2026-11-19, v0.6.9)
 
 - **Place in the ranking.** `eco.Ladder` now counts results below Pearl by badge band (`band`, Copper … Topaz); `Place(v)` gives how many results are ahead of a result (`ahead`) and those sharing the same place (`tied`). At Pearl and above the histogram is exact and the place is a single rank; below, the place is a range the size of the badge band. `players`, `ahead`, `tied` were added to the `PlayerSeason` JSON; the player's Render page shows "place #37 of 214" ("#41–86" in a band). In the game, "Your place #37 of 214" in the chain section and under the season clock. The query is free; Join/Collect gas did not change (local chain: Join 15.5M, empty Collect 15.9M), the season record grew by a few hundred bytes.
-- **Faucet and balance.** Before Join the wallet balance is read (`bank/balances`); if it is less than 0.6 GNOT the Join is not sent, and the chain section shows the balance and a faucet.gno.land link (Faucet Hub lists the onyx-1 faucet). An "insufficient funds" error on Join and Collect also points to the faucet.
-- **View on chain.** "View on chain" in the connected player's chain section: the realm's player page on gnoweb (then `onyx.testnets.gno.land/r/…/miner/v1:<adres>`; today the page of the network the game plays, on mainnet `gno.land/r/nym-coblyn000/coblyn/miner/v2:<address>`).
+- **Faucet and balance.** Before Join the wallet balance is read (`bank/balances`); if it is less than 0.6 GNOT the Join is not sent, and the chain section shows the balance and a faucet.gno.land link (Faucet Hub lists the onyx-1 faucet; Onyx only, mainnet shows no faucet). An "insufficient funds" error on Join and Collect also points to the faucet.
+- **View on chain.** "View on chain" in the connected player's chain section: the realm's player page on gnoweb (then `onyx.testnets.gno.land/r/…/miner/v1:<address>`; today the page of the network the game plays, on mainnet `gno.land/r/nym-coblyn000/coblyn/miner/v2:<address>`).
 - **The currency name stayed BLK.**
 
 Game transactions (real `gasUsed`):
@@ -1358,7 +1382,7 @@ Game transactions (real `gasUsed`):
 
 **Client estimate (v0.6.4):** `(16M + 0.12M × card + per-action table) × 1.3`. Table: offer 3.6M (v0.6.5; 3.7M measured on chain), rig replace 1.8M, bulk OC 1.2M + 0.06M per id, buy card 1.0M, sell / rig / room / supervision 0.8M, OC 0.6M. Floor 30M. A daily 80-card log asks for 55.5M (actual 39.0M); fee ~0.083 GNOT (0.144 in v0.6.2, 0.106 in v0.6.3).
 
-**Playing in local mode:** On a page opened with `tools/devserver.py`, `/miner/?chain=local&pkg=gno.land/r/<adres>/…` connects the game to the `http://127.0.0.1:26657` (gnodev) chain only on localhost and uses a separate save. The live site never switches. To sign transactions a custom network (RPC `http://127.0.0.1:26657`, chain id `dev`) is added to Adena. Test GNOT is sent on the local chain to the player's own Adena address; nobody's key is shared.
+**Playing in local mode:** On a page opened with `tools/devserver.py`, `/miner/?chain=local&pkg=gno.land/r/<address>/…` connects the game to the `http://127.0.0.1:26657` (gnodev) chain only on localhost and uses a separate save. The live site never switches. To sign transactions a custom network (RPC `http://127.0.0.1:26657`, chain id `dev`) is added to Adena. Test GNOT is sent on the local chain to the player's own Adena address; nobody's key is shared.
 
 **Test with Adena (2026-11-17, with Hazen's own address, local chain):**
 

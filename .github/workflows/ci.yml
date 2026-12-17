@@ -32,6 +32,8 @@ jobs:
           git diff --exit-code -- realms/ || { echo '::error::economy.js changed but the Gno vectors were not regenerated (node tools/miner-vectors.mjs) — or the Gno port must follow'; exit 1; }
       - name: Player verifier, offline self-test (decode, replay, tamper check)
         run: node tools/verify-player.mjs --self-test | tail -1
+      - name: Light switch and whiteboard log are visual only (no farm, move or replay change)
+        run: node tools/visual-only.mjs | tail -1
       - name: Site build
         run: bash tools/build-site.sh ci
       - name: Game copy of the badge generator matches art/badges

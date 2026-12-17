@@ -32,6 +32,25 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### 0.6.88 — 17 Dec 2026
+
+#### Added
+- `tools/visual-only.mjs`, run in CI: it checks that the light switch and the whiteboard log never touch the farm, the
+  move log, the save or anything the chain replays (no `act`, `save`, farm-state write or economy call; their own
+  storage keys). In a browser test, switching the lights off and on left the farm state and the saved game
+  byte-identical on desktop and phone, in the guest game and the jury demo.
+
+#### Changed
+- The light preference and the day log moved to the `coblyn:` key prefix (`coblyn:lights`, `coblyn:daylog`); values
+  saved by 0.6.87 are still read.
+- Phones get fewer night glows (one at the rigs, one screen, the tree) so the dark room costs no more than three extra
+  lights.
+- README: the light switch and whiteboard log, a 17 Dec timeline row (Verify a player, CI on gno v1.9.0, the light
+  switch), mainnet gas from the first players, the verifier's current result, the Caveat font in the credits.
+- Design notes: a section on mainnet Season 1 and the features since; stale lines fixed (the CI gno version, the
+  mainnet namespace and indexer, the faucet on Onyx only, the early close of the Alpha Season, the removed test
+  switch, the certificate date).
+
 ### 0.6.87 — 17 Dec 2026
 
 #### Added
@@ -154,6 +173,7 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ### 0.6.74 — 15 Dec 2026
 
+#### Added
 - The "While you were away" dialog has a **Later** button next to Collect. A player can keep the pool and collect
   several sessions in one go from the top bar; the dialog says so.
 
