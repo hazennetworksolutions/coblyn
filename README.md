@@ -5,7 +5,7 @@
   </picture>
 </p>
 <p align="center"><b>▶ <a href="https://www.youtube.com/watch?v=tziMZ7S19T8">Watch the demo video</a></b> (2 min)</p>
-<p align="center"><b><a href="https://coblyn.xyz/">Play now</a></b> (free as a guest) · <b><a href="https://coblyn.xyz/?demo">Jury demo</a></b> · <b><a href="https://coblyn.xyz/verify/">Verify a player</a></b> (no wallet, 30 s) · <a href="https://gno.land/r/nym-coblyn000/coblyn/miner/v2">Season 1 on Gno.land mainnet</a></p>
+<p align="center"><b><a href="https://coblyn.xyz/">Play now</a></b> (free as a guest) · <b><a href="https://coblyn.xyz/?demo">Jury demo</a></b> · <b><a href="https://coblyn.xyz/verify/">Verify a player</a></b> (no wallet, 30 s) · <a href="https://gno.land/r/nym-coblyn000/coblyn/miner/v2">Season 1 on Gno.land mainnet</a> · <b><a href="#roadmap">Roadmap 2027</a></b></p>
 
 <p align="center"><b>A gnome crew builds your GPU-mining farm, from a bedroom to an Arctic hall. You play free in the browser; a Gno realm replays every move and records your score.</b></p>
 
@@ -21,6 +21,7 @@
 | Verify a player | <https://coblyn.xyz/verify/>: your browser replays a player's on-chain moves with the game's code and compares every value with the realm; no wallet |
 | Tests | 128 Gno tests: 107 unit tests, 11 gas file tests and 6 rejection file tests for the game, 4 for the Tavern example; 35/35 mutants killed; 413 golden vectors shared by the JS and Gno economies; CI against gno v1.9.0, the version Gno.land mainnet runs |
 | Code | Gno 2,543 lines (package) + 1,275 (realm). Client: plain ES modules and three.js, no build step |
+| Next six months | [Roadmap](#roadmap), January–June 2027: a new season every 28 days, far more cards, on-chain items players own and trade, payments in more tokens once IBC reaches Gno.land |
 | Releases | 101 since 14 Nov 2026, dated in [`CHANGELOG.md`](CHANGELOG.md); on-chain milestones listed there by block and tx hash |
 
 ## For judges: evidence per criterion
@@ -30,7 +31,7 @@
 | **Technical** | The realm replays every logged move at block time with a one-to-one Gno port of the game's economy ([`realms/p/miner/v2`](realms/p/miner/v2)); 413 golden vectors check the JavaScript and Gno economies against each other: of 12,513 compared numbers, 91.3% match bit for bit and the largest difference is 1.1e-14 (the test allows 1e-9 relative). 128 Gno tests and 35/35 mutants killed run in CI on every push, against gno v1.9.0, the version Gno.land mainnet runs. `node tools/verify-player.mjs --network mainnet g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap` replays a player's mainnet transactions and reports `MATCH: 69 compared values agree, 3 float(s) within 1e-9 relative, the rest bit-exact` (17 Dec 2026). The same check runs in the browser at [coblyn.xyz/verify](https://coblyn.xyz/verify/), no wallet needed. |
 | **User appeal** | [Play now](https://coblyn.xyz/): free as a guest, no wallet, a farm in seconds. Six rooms, 16 card models, daily events and offers, tasks with streaks, 27 achievements, a season leaderboard and share cards, a live farm monitor in every room and a light switch for a night-time farm; a phone layout and three graphics levels. |
 | **Creativity** | A score the chain computes: the browser plays instantly, the realm re-runs the moves and keeps the result. Badges are fixed thresholds that no admin or other account can change, and other realms build on the results: [Coblyn Tavern](https://gno.land/r/nym-coblyn000/coblyn/tavern) gives every badge holder a title, read live from the season realm. The Alpha Season ended in a reward minted and sent on mainnet: the [Alpha Pioneer NFT](https://gno.land/r/nym-sinopia000/sinopia/gallery:c/2). |
-| **Docs & demo** | [2-minute video](https://www.youtube.com/watch?v=tziMZ7S19T8) · [jury demo](https://coblyn.xyz/?demo) (every room, the next halving and the season end, nothing signed) · [Season 1 page on mainnet](https://gno.land/r/nym-coblyn000/coblyn/miner/v2) · [design notes](docs/design.md) · every release and on-chain milestone in [`CHANGELOG.md`](CHANGELOG.md). |
+| **Docs & demo** | [2-minute video](https://www.youtube.com/watch?v=tziMZ7S19T8) · [jury demo](https://coblyn.xyz/?demo) (every room, the next halving and the season end, nothing signed) · [Season 1 page on mainnet](https://gno.land/r/nym-coblyn000/coblyn/miner/v2) · [design notes](docs/design.md) · every release and on-chain milestone in [`CHANGELOG.md`](CHANGELOG.md) · the [roadmap](#roadmap) for the next six months. |
 
 **Why Gno.** The rules are Gno code that anyone can read on chain, and the realm runs them itself: a Collect replays
 each move at block time, so a score is a result the chain computed, not a number a client reported. The economy is a
@@ -174,6 +175,10 @@ live on mainnet) imports the season realm, reads `PlayerSeason` and gives every 
 copy of its data, so every title is read live. Look up any player at
 [`…/coblyn/tavern:<address>`](https://gno.land/r/nym-coblyn000/coblyn/tavern:g1nelq24z8gwzmusc82fhacxpe9s785s68l8l2ap).
 
+**Already in use on mainnet: Wanderhat**, another team's realm, has a Coblyn stop.
+[`wanderhat/stops/coblyn/v1`](https://gno.land/r/g1lqmhwlz3hagn5rdqr8wz2umlqtg4n42r8sasn6/wanderhat/stops/coblyn/v1$source)
+imports the season realm and reads `PlayerSeason` to check whether the player has joined a Coblyn season.
+
 ```go
 import miner "gno.land/r/nym-coblyn000/coblyn/miner/v2"
 
@@ -232,8 +237,48 @@ Run locally: `python3 tools/devserver.py 5181 web`, then open <http://localhost:
 
 ## Roadmap
 
-A new season every 28 days · Season 1 badges minted as NFTs through Sinopia, our generative-art platform on Gno.land,
-which already minted the Alpha Pioneer card · multisig admin · anti-bot rules · more rooms and card series.
+**Where Coblyn is going.** Season 1 is the first of many. Over the next six months Coblyn grows into a season game
+with far more cards, a farm each player makes their own, items that live on chain and change hands between players,
+and payments in more than one token once IBC reaches Gno.land. One rule holds through all of it: **score and rank
+cannot be bought.**
+
+| 2027 | Game | On chain and across chains | Community |
+|---|---|---|---|
+| **January** | Season 1 ends 12 Jan 16:00 UTC; **Season 2 opens the next day**, then a new season every 28 days. A new card series with every halving | Season badges minted as NFTs through [Sinopia](https://gno.land/r/nym-sinopia000/sinopia/gallery:c/2), readable by any realm | Season 1 recap with real numbers; a Discord or Telegram home for players |
+| **February** | Daily and weekly goals that complete with a Collect; share cards that open the player's [verification](https://coblyn.xyz/verify/) | `HasBadge(addr, season, tier)` read API for other realms; multisig admin | Two updates a month: patch notes and how the chain replays a farm |
+| **March** | Crews and a new facility. Customization: card paint, stickers and RGB themes, room and rig cosmetics, outfits for the gnome crew | Cosmetic items and special-edition card skins for sale on chain in GNOT; anti-bot rules | Month-3 check against the targets below |
+| **April** | Rare, special-edition and season cards. Mobile polish; a guest farm moves on chain in fewer steps; login from Telegram if the wallet side allows it | **Player market:** items become GRC721 tokens that players sell and trade with each other, with a small share of every sale to the creator and the game | AMAs in the Gno.land and AtomOne communities |
+| **May** | Community tournaments; badge perks and events in other realms; a simple mode played from gnoweb, with actions on the realm's own page | **Cross-chain payments**, when IBC goes live on Gno.land mainnet: ATONE and PHOTON from AtomOne for season entry, cosmetics and items | Cosmos gaming communities and streamers |
+| **June** | A ranking across seasons; an on-chain "year in review" page | More chains after AtomOne: USDC and ETH from Ethereum over IBC v2 (`gno-eth-ibc`); more realms built on Coblyn's results | Month-6 check |
+
+**Fair by design.** Cards that add hashrate come from play, bought with in-game cash, as they are today. What GNOT
+and other tokens buy is cosmetic, or a special edition with the same stats as its in-game card. The realm replays
+every move whatever a wallet owns, so every score stays a result the chain computed.
+
+**Sponsored seasons.** Seasons with token prizes, and tournaments with prizes, run when a sponsor outside the team
+funds them.
+
+**Targets.** A tagged release every month and two player-facing updates a month.
+
+| | Month 3 (March) | Month 6 (June) |
+|---|---|---|
+| Unique player addresses on mainnet | 50 | 100 |
+| Game transactions | 500 | 1,500 |
+| Monthly active addresses | 20 | 50 |
+
+### Who runs it
+
+Coblyn is built by [Hazen Network Solutions](https://hazennetworksolutions.com), a validator on Gno.land mainnet and
+AtomOne mainnet.
+
+- The game and the browser verifier read the chain through Hazen's own Gno.land mainnet RPC first
+  (`gnoland-mainnet-rpc.hazennetworksolutions.com`), with Gno's public node as the fallback
+  ([`web/miner/chain.js`](web/miner/chain.js), [`web/miner/verify/verify.js`](web/miner/verify/verify.js)). Hazen also
+  runs a Gno.land mainnet indexer.
+- [Hazen Explorer](https://explorer.hazennetworksolutions.com/gnoland-mainnet/realms/) lists every Gno.land realm and
+  package and searches them by name.
+- Planned: a relayer for the Gno.land ↔ AtomOne path once IBC goes live, the same path Coblyn's ATONE and PHOTON
+  payments will use.
 
 ## Repository
 

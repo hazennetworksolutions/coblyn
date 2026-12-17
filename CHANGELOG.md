@@ -32,6 +32,13 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### Docs — 17 Dec 2026 (README only, no site release)
+
+- README: a month-by-month roadmap for January–June 2027 (seasons, cards, customization, on-chain items and a player
+  market, cross-chain payments once IBC is live on Gno.land, tournaments, the fair-play rule that score cannot be
+  bought, monthly targets), a "Who runs it" section on Hazen's validator and RPC, and Wanderhat's Coblyn stop under
+  Build on it. Linked from the top of the README and the judges' table.
+
 ### 0.6.89 — 17 Dec 2026
 
 #### Fixed
