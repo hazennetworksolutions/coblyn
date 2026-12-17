@@ -245,15 +245,18 @@ cannot be bought.**
 | 2027 | Game | On chain and across chains | Community |
 |---|---|---|---|
 | **January** | Season 1 ends 12 Jan 16:00 UTC; **Season 2 opens the next day**, then a new season every 28 days. A new card series with every halving | Season badges minted as NFTs through [Sinopia](https://gno.land/r/nym-sinopia000/sinopia/gallery:c/2), readable by any realm | Season 1 recap with real numbers; a Discord or Telegram home for players |
-| **February** | Daily and weekly goals that complete with a Collect; share cards that open the player's [verification](https://coblyn.xyz/verify/) | `HasBadge(addr, season, tier)` read API for other realms; multisig admin | Two updates a month: patch notes and how the chain replays a farm |
-| **March** | Crews and a new facility. Customization: card paint, stickers and RGB themes, room and rig cosmetics, outfits for the gnome crew | Cosmetic items and special-edition card skins for sale on chain in GNOT; anti-bot rules | Month-3 check against the targets below |
+| **February** | **drand-seeded days:** daily events and prices come from drand rounds verified on chain; the realm records each round it uses and [/verify](https://coblyn.xyz/verify/) reads it. Daily and weekly goals that complete with a Collect; share cards that open the player's verification | Randomness from Sinopia's drand provider (written and tested, not yet on mainnet); `HasBadge(addr, season, tier)` read API for other realms; multisig admin | Two updates a month: patch notes and how the chain replays a farm |
+| **March** | **One-click Collect** with a delegate key (realm v3 through `SetSuccessor`): the player calls `Delegate(addr, expiry)`, the delegate can only call `CollectFor(player, log)`, and the player funds its gas. Crews and a new facility. Customization: card paint, stickers and RGB themes, room and rig cosmetics, outfits for the gnome crew | Cosmetic items and special-edition card skins for sale on chain in GNOT; anti-bot rules | Month-3 check against the targets below |
 | **April** | Rare, special-edition and season cards. Mobile polish; a guest farm moves on chain in fewer steps; login from Telegram if the wallet side allows it | **Player market:** items become GRC721 tokens that players sell and trade with each other, with a small share of every sale to the creator and the game | AMAs in the Gno.land and AtomOne communities |
 | **May** | Community tournaments; badge perks and events in other realms; a simple mode played from gnoweb, with actions on the realm's own page | **Cross-chain payments**, when IBC goes live on Gno.land mainnet: ATONE and PHOTON from AtomOne for season entry, cosmetics and items | Cosmos gaming communities and streamers |
 | **June** | A ranking across seasons; an on-chain "year in review" page | More chains after AtomOne: USDC and ETH from Ethereum over IBC v2 (`gno-eth-ibc`); more realms built on Coblyn's results | Month-6 check |
 
 **Fair by design.** Cards that add hashrate come from play, bought with in-game cash, as they are today. What GNOT
 and other tokens buy is cosmetic, or a special edition with the same stats as its in-game card. The realm replays
-every move whatever a wallet owns, so every score stays a result the chain computed.
+every move whatever a wallet owns, so every score stays a result the chain computed. drand-seeded days close the
+open point the realm source names ([`miner.gno`](realms/r/miner/v2/miner.gno), "Bot play is an open point for
+mainnet"): no one, script or player, can plan a day before its round is out. A delegate key never touches the
+ranking: its moves are replayed like any other, and it cannot move funds.
 
 **Sponsored seasons.** Seasons with token prizes, and tournaments with prizes, run when a sponsor outside the team
 funds them.

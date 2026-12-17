@@ -38,6 +38,8 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
   market, cross-chain payments once IBC is live on Gno.land, tournaments, the fair-play rule that score cannot be
   bought, monthly targets), a "Who runs it" section on Hazen's validator and RPC, and Wanderhat's Coblyn stop under
   Build on it. Linked from the top of the README and the judges' table.
+- README roadmap: drand-seeded days in February (against day-one bot planning, the open point in the realm source)
+  and one-click Collect with a Collect-only delegate key in March (realm v3).
 
 ### 0.6.89 — 17 Dec 2026
 
