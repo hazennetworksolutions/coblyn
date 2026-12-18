@@ -41,6 +41,13 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 - README roadmap: drand-seeded days in February (against day-one bot planning, the open point in the realm source)
   and one-click Collect with a Collect-only delegate key in March (realm v3).
 
+### 0.6.90 — 18 Dec 2026
+
+#### Changed
+- The pump window on Max cards is now a round pump cap: a dark bezel, a glowing outer ring, an inner ring and five
+  impeller blades that spin while the card runs. RGB cards run a rainbow around the ring; other Max cards glow in their
+  series colour; a switched-off card stays dark. Visual only.
+
 ### 0.6.89 — 17 Dec 2026
 
 #### Fixed

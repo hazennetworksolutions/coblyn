@@ -13,7 +13,7 @@ import { UnrealBloomPass } from './vendor/three/addons/postprocessing/UnrealBloo
 import { OutputPass } from './vendor/three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils.js';
 import { ROOMS, card } from './economy.js?v=4';
-import { makeMaterials, gpuModel, rigModel, cableGeometry } from './models.js?v=4';
+import { makeMaterials, gpuModel, rigModel, cableGeometry } from './models.js?v=5';
 import { Gnome, figurine, makeParcel, setCardboard } from './gnome.js?v=4';
 import { Props } from './props.js?v=10';
 import { FarmScreen, FarmBoard } from './screen.js?v=3';
@@ -2316,6 +2316,15 @@ export class Scene {
         grp.forEach((c, k) => im.setMatrixAt(k, c.m));
         this.dyn.add(im);
       }
+      // Max cards: the pump cap (series colour, rainbow on RGB cards, dark when the card is off)
+      if (model.pump) {
+        for (const [grp, mat] of [[on, this.mat.pump[t - 1]], [onRgb, this.mat.pumpRgb], [off, this.mat.off]]) {
+          if (!grp.length) continue;
+          const im = new THREE.InstancedMesh(model.pump, mat, grp.length);
+          grp.forEach((c, k) => im.setMatrixAt(k, c.m));
+          this.dyn.add(im);
+        }
+      }
       const logo = new THREE.InstancedMesh(model.logo, this.mat.logo[t - 1], list.length);
       list.forEach((c, k) => logo.setMatrixAt(k, c.m));
       this.dyn.add(logo);
@@ -2391,6 +2400,8 @@ export class Scene {
     this.time += dt;
     if (this.rotors) this.updateRotors(dt);
     this.mat.rgb.map.offset.x = (this.time * 0.22) % 1; // RGB colours flow (all cards in sync)
+    this.mat.pump[0].emissiveMap.rotation = -this.time * 1.1; // pump impellers spin (one texture for every series)
+    this.mat.pumpRgb.emissiveMap.rotation = -this.time * 1.1;
     if (this.halo?.parent) this.mat.halo.opacity = 0.34 + 0.12 * Math.sin(this.time * 0.6); // the amber backlight breathes
     this.mat.screen.emissiveIntensity = this.screenHover ? 0.58 : 0.4;
     if (!this.frozen) this.step(dt); // frozen: test screenshots of one moment

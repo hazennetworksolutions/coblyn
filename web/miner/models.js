@@ -224,7 +224,65 @@ export function makeMaterials() {
     g.putImageData(img, 0, 0);
   });
   rainbow.wrapS = rainbow.wrapT = THREE.RepeatWrapping;
+  // Pump cap (Max cards): smoked glass, an outer light ring, an inner ring and five impeller arcs.
+  // mask: white where it glows (the series colour comes from the material); rgb: the same drawing with
+  // the hue running around the circle. The scene rotates both about the centre, so the arcs spin.
+  const pumpDraw = (rgb) => (g, w, h) => {
+    const c = w / 2;
+    const hueAt = (a) => `hsl(${((a / (Math.PI * 2)) * 360 + 360) % 360},100%,60%)`;
+    const paint = (a) => (rgb ? hueAt(a) : '#ffffff');
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, w, h);
+    const glass = g.createRadialGradient(c, c, 0, c, c, c);
+    glass.addColorStop(0, rgb ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.08)');
+    glass.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = glass;
+    g.fillRect(0, 0, w, h);
+    // the hue runs around the circle in one gradient (no seams between segments)
+    let conic = '#ffffff';
+    if (rgb && g.createConicGradient) {
+      conic = g.createConicGradient(0, c, c);
+      for (let k = 0; k <= 12; k++) conic.addColorStop(k / 12, hueAt((k / 12) * Math.PI * 2));
+    }
+    const ring = (r, lw, alpha) => {
+      g.strokeStyle = rgb && !g.createConicGradient ? hueAt(0) : conic;
+      g.globalAlpha = alpha;
+      g.lineWidth = lw;
+      g.beginPath();
+      g.arc(c, c, r, 0, Math.PI * 2);
+      g.stroke();
+      g.globalAlpha = 1;
+    };
+    // soft halo, then the crisp outer ring
+    for (let k = 4; k >= 1; k--) ring(c * 0.86, k * 7, 0.09);
+    ring(c * 0.86, 7, 1);
+    ring(c * 0.62, 2.5, 0.75);
+    // impeller arcs: curved blades between the inner ring and the hub
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      g.strokeStyle = paint(a);
+      g.lineWidth = 5;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.arc(c + Math.cos(a) * c * 0.2, c + Math.sin(a) * c * 0.2, c * 0.3, a + 0.4, a + 1.7);
+      g.stroke();
+    }
+    // hub
+    g.fillStyle = '#000';
+    g.beginPath();
+    g.arc(c, c, c * 0.14, 0, Math.PI * 2);
+    g.fill();
+    ring(c * 0.14, 3, 0.9);
+  };
+  const pumpTex = (rgb) => {
+    const t = canvasTex(256, 256, pumpDraw(rgb));
+    t.center.set(0.5, 0.5);
+    return t;
+  };
+  const pumpMask = pumpTex(false);
+  const pumpRgb = pumpTex(true);
   return {
+    pumpRgb: S({ color: 0x000000, emissive: 0xffffff, emissiveMap: pumpRgb, emissiveIntensity: 1.5, roughness: 0.15, metalness: 0.2 }),
     rgb: S({ color: 0xffffff, map: rainbow, emissive: 0xffffff, emissiveMap: rainbow, emissiveIntensity: 1.4, roughness: 0.35 }),
     mbPcb: S({ map: mbTex, metalness: 0.2, roughness: 0.6 }),
     psuPanel: S({ map: panelTex, metalness: 0.3, roughness: 0.6 }),
@@ -248,6 +306,7 @@ export function makeMaterials() {
     ram: S({ color: 0x3a3f46, metalness: 0.8, roughness: 0.35 }),
     off: new THREE.MeshBasicMaterial({ color: 0x2c3036 }),
     tier: CARDS.map((c) => S({ color: c.color, emissive: c.color, emissiveIntensity: 1.1, roughness: 0.35 })),
+    pump: CARDS.map((c) => S({ color: 0x000000, emissive: c.color, emissiveMap: pumpMask, emissiveIntensity: 1.3, roughness: 0.15, metalness: 0.2 })),
     logo: CARDS.map((c) => S({ map: logoTex(c), emissive: 0xffffff, emissiveMap: logoTex(c), emissiveIntensity: 0.55, transparent: true, roughness: 0.4 })),
     led: S({ color: 0x6fbf8e, emissive: 0x6fbf8e, emissiveIntensity: 2 }),
     ledOff: S({ color: 0x2b2f34 }),
@@ -423,8 +482,11 @@ export function gpuModel(t) {
     }
     // pump outlet elbows
     liquidParts.frame.push(cyl(0.009, 0.014, 0, Hc + 0.005, -L * 0.18), cyl(0.009, 0.014, 0, Hc + 0.005, -L * 0.18 + 0.028));
-    // pump window: on the card's fan side, glows in the series colour
-    coolant = place(BOX, T / 2 + 0.0012, Hc * 0.5, -L * 0.17, 0, 0, 0, 0.002, Hc * 0.5, L * 0.26);
+    // pump cap: a round glass face in a dark bezel on the card's fan side; a glowing ring and impeller
+    // arcs that spin (the scene turns the texture), in the series colour or, on RGB cards, a full rainbow
+    const pr = Math.min(Hc * 0.5, L * 0.26) * 0.46;
+    liquidParts.frame.push(cyl(pr * 1.14, 0.005, T / 2 + 0.0005, Hc * 0.5, -L * 0.17, 0, 0, Math.PI / 2, 40));
+    coolant = place(new THREE.CircleGeometry(pr, 48), T / 2 + 0.0031, Hc * 0.5, -L * 0.17, 0, Math.PI / 2, 0);
   }
 
   const model = {
@@ -449,7 +511,8 @@ export function gpuModel(t) {
         : []),
     ],
     // tier light strip (top edge) and logo plate (top side)
-    strip: merge([place(BOX, T / 2 - sh / 2, Hc + 0.0015, -L * 0.05, 0, 0, 0, sh * 0.9, 0.002, L * 0.62), ...(coolant ? [coolant] : [])]),
+    strip: place(BOX, T / 2 - sh / 2, Hc + 0.0015, -L * 0.05, 0, 0, 0, sh * 0.9, 0.002, L * 0.62),
+    pump: coolant, // Max cards only
     logo: place(new THREE.PlaneGeometry(L * 0.62, sh * 0.8), T / 2 - sh / 2, Hc + 0.0035, -L * 0.05, -Math.PI / 2, 0, Math.PI / 2),
     // RGB version: a light ring around each fan (outer side)
     rings: merge(fanPos.map((f) => place(new THREE.TorusGeometry(f.r * 1.07, 0.0019, 5, 32), T / 2 + 0.0035, f.y, f.z, 0, Math.PI / 2, 0))),
