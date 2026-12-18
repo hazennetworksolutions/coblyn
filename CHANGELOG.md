@@ -41,6 +41,14 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 - README roadmap: drand-seeded days in February (against day-one bot planning, the open point in the realm source)
   and one-click Collect with a Collect-only delegate key in March (realm v3).
 
+### 0.6.91 — 18 Dec 2026
+
+#### Changed
+- Max cards get a new pump: a larger cap in a hexagonal metal housing, mirrored rings that fall away into depth, a
+  light that runs around the outer ring, thin impeller blades and a dark hub. Light lines run from the pump to the
+  card's front end and along the bottom edge, in the series colour (a flowing rainbow on RGB cards, dark when the card
+  is off). Drawn into existing meshes, so the scene has no extra draw calls. Visual only.
+
 ### 0.6.90 — 18 Dec 2026
 
 #### Changed

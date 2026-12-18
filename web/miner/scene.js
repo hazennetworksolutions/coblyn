@@ -13,7 +13,7 @@ import { UnrealBloomPass } from './vendor/three/addons/postprocessing/UnrealBloo
 import { OutputPass } from './vendor/three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils.js';
 import { ROOMS, card } from './economy.js?v=4';
-import { makeMaterials, gpuModel, rigModel, cableGeometry } from './models.js?v=5';
+import { makeMaterials, gpuModel, rigModel, cableGeometry } from './models.js?v=6';
 import { Gnome, figurine, makeParcel, setCardboard } from './gnome.js?v=4';
 import { Props } from './props.js?v=10';
 import { FarmScreen, FarmBoard } from './screen.js?v=3';
