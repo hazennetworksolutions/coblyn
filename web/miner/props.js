@@ -4,7 +4,7 @@
 // moving parts (registered in scene.spin, never merged).
 import * as THREE from './vendor/three/three.module.js';
 import { RoundedBoxGeometry } from './vendor/three/addons/geometries/RoundedBoxGeometry.js';
-import { rigModel, gpuModel } from './models.js?v=4';
+import { rigModel, gpuModel } from './models.js?v=7';
 import { SERIES } from './economy.js?v=4';
 
 const MOBILE = matchMedia('(max-width: 760px)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);

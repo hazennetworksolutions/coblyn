@@ -409,24 +409,31 @@ export function gpuModel(t) {
   const sh = T * 0.42; // shroud thickness
   const xS = T / 2 - sh / 2; // shroud centre (fan side)
   const xB = -T / 2 + 0.002; // back plate
-  // Shroud profile: chamfered corners, sharper lines as the tier goes up
-  const prof = new THREE.Shape();
-  const c = 0.012 + t * 0.002;
-  prof.moveTo(-L / 2 + c, 0);
-  prof.lineTo(L / 2 - c * 2, 0);
-  prof.lineTo(L / 2, c * 1.5);
-  prof.lineTo(L / 2, Hc - c);
-  prof.lineTo(L / 2 - c, Hc);
-  prof.lineTo(-L / 2 + c * 3, Hc);
-  prof.lineTo(-L / 2 + c, Hc - c * 1.2);
-  prof.lineTo(-L / 2, Hc * 0.55);
-  prof.lineTo(-L / 2, c);
-  prof.lineTo(-L / 2 + c, 0);
-  // fan delikleri
+  // fan holes
   const fanR = liquid ? Math.min(Hc * 0.4, 0.045) : Math.min(Hc * 0.43, (L / fans) * 0.42);
+  const fanZ = Array.from({ length: fans }, (_, f) => (liquid ? L * 0.24 : -L / 2 + (L * (f + 0.5)) / fans));
+  // Shroud profile: chamfered corners, sharper lines as the tier goes up. The chamfers stop 3 mm short of the fan
+  // holes: an outline that cuts a hole is an invalid shape, and its triangulation laid dark panels across the fans.
+  const outline = (c) => [[-L / 2 + c, 0], [L / 2 - c * 2, 0], [L / 2, c * 1.5], [L / 2, Hc - c], [L / 2 - c, Hc],
+    [-L / 2 + c * 3, Hc], [-L / 2 + c, Hc - c * 1.2], [-L / 2, Hc * 0.55], [-L / 2, c]];
+  const clear = (c) => {
+    const pts = outline(c);
+    return pts.every(([ax, ay], i) => {
+      const [bx, by] = pts[(i + 1) % pts.length];
+      return fanZ.every((z) => {
+        const k = Math.max(0, Math.min(1, ((z - ax) * (bx - ax) + (Hc / 2 - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)));
+        return Math.hypot(ax + k * (bx - ax) - z, ay + k * (by - ay) - Hc / 2) >= fanR * 1.04 + 0.003;
+      });
+    });
+  };
+  let c = 0.012 + t * 0.002;
+  while (c > 0.004 && !clear(c)) c -= 0.0005;
+  const prof = new THREE.Shape();
+  outline(c).forEach(([x, y], i) => (i ? prof.lineTo(x, y) : prof.moveTo(x, y)));
+  prof.lineTo(-L / 2 + c, 0);
   const fanPos = [];
   for (let f = 0; f < fans; f++) {
-    const z = liquid ? L * 0.24 : -L / 2 + (L * (f + 0.5)) / fans;
+    const z = fanZ[f];
     const hole = new THREE.Path();
     hole.absarc(z, Hc / 2, fanR * 1.04, 0, Math.PI * 2, true);
     prof.holes.push(hole);

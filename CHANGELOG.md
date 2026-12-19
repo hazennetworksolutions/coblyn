@@ -47,6 +47,13 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 - README roadmap: drand-seeded days in February (against day-one bot planning, the open point in the realm source)
   and one-click Collect with a Collect-only delegate key in March (realm v3).
 
+### Unreleased
+
+#### Fixed
+- Card shrouds: on the Core and Pro models of the Volt, Storm and Quasar series the chamfered corners grew into the
+  fan holes, and the shroud face was drawn with dark panels across the fans. The chamfers now stop 3 mm short of the
+  holes. `props.js` now loads the same `models.js` as the scene, so the browser loads it once. Visual only.
+
 ### 0.6.92 — 19 Dec 2026
 
 #### Added
