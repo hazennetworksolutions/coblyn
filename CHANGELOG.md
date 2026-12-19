@@ -41,7 +41,7 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 - README roadmap: drand-seeded days in February (against day-one bot planning, the open point in the realm source)
   and one-click Collect with a Collect-only delegate key in March (realm v3).
 
-### Unreleased (after the jury freeze, 22 Dec 2026 or later)
+### 0.6.92 — 19 Dec 2026
 
 #### Added
 - Container Farm: the laptop on the crate by the end wall is now open and shows the live farm monitor, like the
