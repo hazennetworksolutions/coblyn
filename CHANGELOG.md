@@ -32,6 +32,12 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ## After the repository went public (2 Dec 2026 →)
 
+### Docs — 19 Dec 2026 (README only, no site release)
+
+- README roadmap: the Coblyn token. Its design (supply, how players earn it, what it buys) is published and tested on
+  the Onyx testnet in March; in April it launches on Gno.land mainnet as a GRC20 token with the player market and a
+  GnoSwap pool. Like GNOT, it buys cosmetics and items, never hashrate or rank.
+
 ### Docs — 17 Dec 2026 (README only, no site release)
 
 - README: a month-by-month roadmap for January–June 2027 (seasons, cards, customization, on-chain items and a player
