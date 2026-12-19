@@ -1031,8 +1031,13 @@ export class Props {
     g.scale.setScalar(scale);
     this.R(g, this.m(0xb3261e, 0.5, 0.1), 0.5, 0.34, 0.34, 0.03, 0, 0.17, 0);
     this.R(g, this.m(0xe9e6df, 0.5), 0.5, 0.04, 0.34, 0.015, 0, 0.36, 0, false); // lid
+    this.laptopOn(g, 0.38);
+    return g;
+  }
+  // An open laptop with the live farm monitor on its screen, its base at height y in group g (faces +z).
+  laptopOn(g, y) {
     const black = this.m(0x15171a, 0.5, 0.3);
-    this.R(g, black, 0.32, 0.015, 0.22, 0.005, 0, 0.3875, 0.02, false);
+    this.R(g, black, 0.32, 0.015, 0.22, 0.005, 0, y + 0.0075, 0.02, false);
     // keyboard deck: a key grid and a trackpad, so it reads as a laptop from across the room
     const deck = this.tm('laptopDeck', () => tex(512, 352, (c, w, h) => {
       c.fillStyle = '#1d2024';
@@ -1057,14 +1062,20 @@ export class Props {
       c.lineWidth = 2;
       c.strokeRect(w / 2 - 84, 238, 168, 96);
     }));
-    this.plane(g, deck, 0.3, 0.205, 0, 0.3955, 0.025).rotation.x = -Math.PI / 2; // 0.5 mm over the deck
+    this.plane(g, deck, 0.3, 0.205, 0, y + 0.0155, 0.025).rotation.x = -Math.PI / 2; // 0.5 mm over the deck
     const lid = new THREE.Group();
-    lid.position.set(0, 0.395, -0.09);
+    lid.position.set(0, y + 0.015, -0.09);
     lid.rotation.x = -0.3;
     g.add(lid);
     this.B(lid, black, 0.32, 0.21, 0.01, 0, 0.105, 0, false);
     this.plane(lid, this.dashboard(), 0.29, 0.18, 0, 0.105, 0.0055);
-    this.C(g, black, 0.006, 0.006, 0.3, 0, 0.398, -0.088, 8, false).rotation.z = Math.PI / 2; // hinge
+    this.C(g, black, 0.006, 0.006, 0.3, 0, y + 0.018, -0.088, 8, false).rotation.z = Math.PI / 2; // hinge
+  }
+  // An open laptop standing on something at height y (faces +z before ry).
+  laptop(room, x, y, z, ry = 0, scale = 1) {
+    const g = this.group(room, x, z, ry, y);
+    g.scale.setScalar(scale);
+    this.laptopOn(g, 0);
     return g;
   }
   // Shop vacuum (for dusting the cards).

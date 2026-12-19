@@ -15,7 +15,7 @@ import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils
 import { ROOMS, card } from './economy.js?v=4';
 import { makeMaterials, gpuModel, rigModel, cableGeometry } from './models.js?v=6';
 import { Gnome, figurine, makeParcel, setCardboard } from './gnome.js?v=4';
-import { Props } from './props.js?v=10';
+import { Props } from './props.js?v=11';
 import { FarmScreen, FarmBoard } from './screen.js?v=3';
 
 const MOBILE = matchMedia('(max-width: 760px)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
@@ -977,7 +977,7 @@ export class Scene {
     const box = new THREE.Box3();
     const c = new THREE.Vector3();
     room.traverse((o) => {
-      if (n >= (MOBILE ? 1 : 2) || !o.isMesh || o.material !== this.mat.screen) return;
+      if (n >= (MOBILE ? 1 : 2) || !o.isMesh || o.material !== this.mat.screen || o.userData.noNightLight) return;
       box.setFromObject(o).getCenter(c);
       add(0x9cc4ff, 0.35, 1.6, c.x, c.y - 0.2, c.z + 0.6); // in front of and below the screen, so it lights the desk, not its own glass
       n++;
@@ -1621,7 +1621,8 @@ export class Scene {
         P.toolbox(room, -2.6, 0, 0.25, 0.3);
         P.boxes(room, 2.85, 0.85, 0.2, 4, 17, true);
         P.B(room, P.m(0xa8835a, 0.85), 0.42, 0.42, 0.42, -2.35, 0.21, 0.88); // crate with a laptop on it
-        P.R(room, P.m(0x15171a, 0.5, 0.3), 0.32, 0.02, 0.22, 0.005, -2.35, 0.43, 0.9);
+        // open, the live farm monitor on it, turned to the room; no night light of its own (its screen glows anyway)
+        P.laptop(room, -2.35, 0.42, 0.9, 0.45, 1.15).traverse((o) => { o.userData.noNightLight = true; });
         P.wallSign(room, '31°C  RH 42%', 2.85, 1.85, zb + 0.005, 0.32, 0.14, 0, '#0d1117', '#6fbf8e', 1.0); // between the last louvre and the door frame
         P.floorCable(room, [[2.76, -1.12, 0.33], [2.74, -1.12, 0.06], [2.6, -1.11, 0.02], [2.3, -1.1, 0.02], [1.4, -1.1, 0.02]], 0.016); // behind the rack posts
         // an unattended container out in a field: the door end frame with its owner code, a camera and a
