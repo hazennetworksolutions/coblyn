@@ -535,7 +535,7 @@ const TROPHY_AT = {
   bedroom: { x: -1.5, y: 1.2, z: -1.9, s: 0.75 },
   garage: { x: -1.54, y: 1.8, z: -2.6 },
   container: { x: -2.55, y: 1.2, z: -1.2, s: 0.85 },
-  warehouse: { x: 0.06, y: 1.7, z: -3.75 },
+  warehouse: { x: 0.1, y: 2.12, z: -3.75, s: 1.3 }, // above the rack tops (2.03 m), so it is not hidden behind the rigs
   datacenter: { x: -1.04, y: 2.5, z: -4.5 },
   arctic: { x: -0.7, y: 1.6, z: -5.0, s: 1.8 },
 };
@@ -1651,9 +1651,9 @@ export class Scene {
         P.wireShelf(room, -2.85, -3.45, 0, 1.4, 1.8, 23);
         P.wallSign(room, 'SAFETY FIRST', -4.99, 2.0, -2.6, 1.2, 0.36, PI / 2, '#e8c33a', '#1b1b1b');
         P.clock(room, -1.2, 3.2, zb + 0.005);
-        // the farm became a business: its own switchgear and busway to the racks, a loading dock, a big
+        // the farm became a business: its own switchgear, a loading dock, a big
         // ceiling fan, a packing table for incoming cards, a drinks machine by the office corner
-        P.switchgear(room, 2.75, zb, 1.0, 2.0, { y: 3.0, x0: -1.3, drops: [-1.1, 0, 1.1], top: 1.75 });
+        P.switchgear(room, 2.75, zb, 1.0, 2.0);
         P.rollupDoor(room, -L.w / 2, 0, 2.0, 2.8);
         P.hvlsFan(room, -1.9, 3.5, 0.8, 1.3, L.h);
         P.packingTable(room, 0, 2.75, 0);
@@ -1962,7 +1962,7 @@ export class Scene {
     part('wall fan').add(fan);
     this.spin.push({ obj: blades, axis: 'x', speed: 3 });
     part('code poster').add(this.mesh(new THREE.PlaneGeometry(1.2, 1.6), new THREE.MeshStandardMaterial({ map: T.code(), roughness: 0.5 }), -2.6, 2.6, zb + 0.02, 0, false));
-    part('mural').add(this.mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshStandardMaterial({ map: gnomeMural('GNOMES AT WORK'), transparent: true, roughness: 0.9 }), 0.2, 2.75, zb + 0.03, 0, false));
+    part('mural').add(this.mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshStandardMaterial({ map: gnomeMural('GNOMES AT WORK'), transparent: true, roughness: 0.9 }), 0.2, 3.0, zb + 0.03, 0, false)); // above the trophy shelf
     part('web screen').add(this.box(this.mat.black, 1.3, 0.78, 0.05, 2.2, 2.75, zb + 0.03));
     part('web screen').add(this.mesh(new THREE.PlaneGeometry(1.22, 0.69), this.mat.screen, 2.2, 2.75, zb + 0.06, 0, false)); // the live farm monitor
     // fire extinguisher

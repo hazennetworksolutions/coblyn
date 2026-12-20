@@ -1181,9 +1181,8 @@ export class Props {
   }
 
   // ---------- warehouse: the farm became a business ----------
-  // Switchgear cabinet on a wall facing +z, with an overhead busway along x to above the rack and drop
-  // cables down to the rack top at the given x positions.
-  switchgear(room, x, z, w, h, bus) {
+  // Switchgear cabinet on a wall facing +z.
+  switchgear(room, x, z, w, h) {
     const g = this.group(room, x, z);
     const grey = this.m(0xc9cdd2, 0.5, 0.4);
     this.B(g, grey, w, h, 0.45, 0, h / 2, 0.225);
@@ -1194,18 +1193,6 @@ export class Props {
       this.C(g, this.glow(k === 1 ? 0xf2a23a : 0x6fbf8e, 1.6), 0.018, 0.018, 0.01, dx, h * 0.82, 0.46, 10, false).rotation.x = Math.PI / 2;
     }
     this.plane(g, this.sign('3~ 400 V · 125 A', '#e8c33a', '#1b1b1b'), w * 0.6, w * 0.12, 0, h * 0.68, 0.462);
-    // busway: up from the cabinet, then along x at bus.y, cables dropping to the rack top
-    const duct = this.m(0x9aa0a6, 0.45, 0.6);
-    const by = bus.y;
-    const rx = w / 2 - 0.1; // the riser at the cabinet's right edge (clear of anything on the wall beside it)
-    this.B(g, duct, 0.16, by - h + 0.08, 0.16, rx, h + (by - h) / 2, 0.3);
-    const len = x + rx - bus.x0;
-    this.B(g, duct, len + 0.16, 0.16, 0.16, rx - len / 2, by, 0.3);
-    for (const dx of bus.drops) {
-      const lx = dx - x;
-      this.B(g, this.m(0x15171a, 0.6), 0.08, 0.06, 0.1, lx, by - 0.11, 0.3, false); // tap-off box
-      this.C(g, this.m(0x15171a, 0.6), 0.015, 0.015, by - 0.14 - bus.top, lx, (by - 0.14 + bus.top) / 2, 0.3, 6, false);
-    }
     return g;
   }
   // Roll-up loading door on a side wall facing +x (x = wall), with bumpers and a bay number.

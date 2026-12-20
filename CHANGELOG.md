@@ -49,6 +49,11 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 ### Unreleased
 
+#### Changed
+- Warehouse: the overhead busway (the grey duct along the back wall and its three drops to the racks) is gone. It
+  crossed the farm monitor. The trophy shelf with the old friends' photo now hangs above the rack tops, a little
+  larger, and the gnome emblem moved up above it. Visual only.
+
 #### Fixed
 - Card shrouds: on the Core and Pro models of the Volt, Storm and Quasar series the chamfered corners grew into the
   fan holes, and the shroud face was drawn with dark panels across the fans. The chamfers now stop 3 mm short of the
