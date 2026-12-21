@@ -1924,8 +1924,8 @@ export class Scene {
   depot(room, L) {
     const zb = -L.d / 2;
     const part = this.namer(room);
-    // steel columns (I-beams)
-    for (const x of [-L.w / 2 + 1.2, 0, L.w / 2 - 1.2]) {
+    // steel columns (I-beams) at the side walls; none in the middle, where it stood in front of the racks
+    for (const x of [-L.w / 2 + 1.2, L.w / 2 - 1.2]) {
       const g = new THREE.Group();
       g.add(this.box(this.mat.steel, 0.22, L.h, 0.02, 0, L.h / 2, -0.1), this.box(this.mat.steel, 0.22, L.h, 0.02, 0, L.h / 2, 0.1), this.box(this.mat.steel, 0.02, L.h, 0.2, 0, L.h / 2, 0));
       g.position.set(x, 0, 1.8);

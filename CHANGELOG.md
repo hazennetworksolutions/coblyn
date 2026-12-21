@@ -51,7 +51,7 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 
 #### Changed
 - Warehouse: the overhead busway (the grey duct along the back wall and its three drops to the racks) is gone. It
-  crossed the farm monitor. The trophy shelf with the old friends' photo now hangs above the rack tops, a little
+  crossed the farm monitor. The steel column in the middle of the floor, in front of the racks, is gone too. The trophy shelf with the old friends' photo now hangs above the rack tops, a little
   larger, and the gnome emblem moved up above it. Visual only.
 
 #### Fixed
