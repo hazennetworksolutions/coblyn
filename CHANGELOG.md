@@ -47,7 +47,7 @@ GitHub on **2 Dec 2026**, the day before the Alpha Season opened.
 - README roadmap: drand-seeded days in February (against day-one bot planning, the open point in the realm source)
   and one-click Collect with a Collect-only delegate key in March (realm v3).
 
-### Unreleased
+### 0.6.93 — 21 Dec 2026
 
 #### Changed
 - Warehouse: the overhead busway (the grey duct along the back wall and its three drops to the racks) is gone. It
